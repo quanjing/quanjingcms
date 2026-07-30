@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {include file="common/head"}
+  <style>
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(circle at top right, rgba(27, 113, 255, 0.12), transparent 28%),
+        linear-gradient(140deg, #f5f8fc 0%, #eef3fb 45%, #f9fbfe 100%);
+      color: #17324d;
+    }
+
+    .member-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 30px 18px 40px;
+    }
+
+    .member-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .member-brand h1 {
+      margin: 0;
+      font-size: 30px;
+      color: #10233b;
+    }
+
+    .member-brand p {
+      margin: 8px 0 0;
+      color: #617791;
+    }
+
+    .member-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .member-grid {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 22px;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(16, 35, 59, 0.08);
+      border-radius: 24px;
+      box-shadow: 0 22px 60px rgba(23, 50, 77, 0.08);
+      backdrop-filter: blur(8px);
+    }
+
+    .profile-panel {
+      padding: 28px 24px;
+    }
+
+    .profile-avatar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .profile-avatar {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #d9e8ff 0%, #eef4ff 100%);
+      color: #2d63b0;
+      font-size: 36px;
+      font-weight: 700;
+    }
+
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-name {
+      margin: 0;
+      font-size: 24px;
+      color: #10233b;
+      text-align: center;
+    }
+
+    .profile-code {
+      color: #6b8099;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .profile-list {
+      list-style: none;
+      padding: 0;
+      margin: 24px 0 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .profile-list li {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: #f7faff;
+      border: 1px solid #e6edf8;
+    }
+
+    .profile-list strong {
+      display: block;
+      color: #6b8099;
+      font-size: 12px;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .profile-list span {
+      color: #183451;
+      word-break: break-all;
+    }
+
+    .content-panel {
+      padding: 10px;
+    }
+
+    .content-card {
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .form-block {
+      padding: 28px;
+    }
+
+    .form-title {
+      margin: 0 0 8px;
+      font-size: 22px;
+      color: #10233b;
+    }
+
+    .form-desc {
+      margin: 0 0 22px;
+      color: #667c96;
+      line-height: 1.8;
+    }
+
+    .avatar-upload-box {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .avatar-preview-mini {
+      width: 86px;
+      height: 86px;
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f4f8ff;
+      border: 1px solid #dbe7f7;
+      color: #7d92ab;
+    }
+
+    .avatar-preview-mini img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .wechat-bind-status {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      background: #edf7ef;
+      color: #1f7f43;
+    }
+
+    .wechat-bind-status.is-off {
+      background: #f4f6f9;
+      color: #70839a;
+    }
+
+    .binding-list {
+      display: grid;
+      gap: 16px;
+    }
+
+    .binding-item {
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 18px;
+      padding: 20px 22px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #fbfdff 0%, #f4f8ff 100%);
+      border: 1px solid #dfe9f7;
+    }
+
+    .binding-mark {
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #204b79;
+      background: linear-gradient(135deg, #dceaff 0%, #edf5ff 100%);
+      border: 1px solid #cfe0f6;
+    }
+
+    .binding-mark.is-wechat {
+      color: #156b37;
+      background: linear-gradient(135deg, #dff7e6 0%, #effbf3 100%);
+      border-color: #cfead7;
+    }
+
+    .binding-main {
+      min-width: 0;
+    }
+
+    .binding-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+
+    .binding-heading h4 {
+      margin: 0;
+      font-size: 18px;
+      color: #10233b;
+    }
+
+    .binding-heading p {
+      margin: 8px 0 0;
+      color: #6b8099;
+      line-height: 1.7;
+    }
+
+    .binding-value {
+      font-size: 15px;
+      color: #183451;
+      word-break: break-all;
+    }
+
+    .binding-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .binding-disabled {
+      color: #7b8da4;
+      font-size: 13px;
+    }
+
+    .message-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .message-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .message-filter .layui-btn {
+      border-radius: 999px;
+    }
+
+    .message-summary {
+      color: #6b8099;
+      font-size: 13px;
+    }
+
+    .message-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .message-item {
+      padding: 20px 22px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #fbfdff 0%, #f4f8ff 100%);
+      border: 1px solid #dfe9f7;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .message-item:hover {
+      transform: translateY(-2px);
+      border-color: #bfd7f5;
+      box-shadow: 0 16px 30px rgba(23, 50, 77, 0.08);
+    }
+
+    .message-item.is-unread {
+      border-color: #b8d0f3;
+      background: linear-gradient(180deg, #ffffff 0%, #eef5ff 100%);
+    }
+
+    .message-item-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .message-item-title {
+      margin: 0;
+      font-size: 18px;
+      color: #10233b;
+    }
+
+    .message-item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 10px;
+      color: #7387a0;
+      font-size: 13px;
+    }
+
+    .message-item-summary {
+      color: #4b6480;
+      line-height: 1.8;
+    }
+
+    .message-empty {
+      padding: 36px 20px;
+      border-radius: 20px;
+      border: 1px dashed #d7e4f5;
+      background: #f8fbff;
+      text-align: center;
+      color: #7a8da3;
+    }
+
+    .message-load-more {
+      margin-top: 18px;
+      text-align: center;
+    }
+
+    .message-detail {
+      padding: 24px 26px 10px;
+      color: #17324d;
+    }
+
+    .message-detail h3 {
+      margin: 0 0 12px;
+      font-size: 24px;
+      color: #10233b;
+    }
+
+    .message-detail-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      margin-bottom: 16px;
+      color: #6f849d;
+      font-size: 13px;
+    }
+
+    .message-detail-summary {
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: #f4f8ff;
+      color: #48627c;
+      line-height: 1.8;
+    }
+
+    .message-detail-content {
+      line-height: 1.9;
+      color: #183451;
+      word-break: break-word;
+    }
+
+    @media (max-width: 980px) {
+      .member-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .member-topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .binding-item {
+        grid-template-columns: 1fr;
+      }
+
+      .binding-mark {
+        width: 64px;
+        height: 64px;
+      }
+
+      .binding-heading {
+        flex-direction: column;
+      }
+
+      .binding-actions {
+        justify-content: flex-start;
+      }
+
+      .message-item-head {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="member-shell">
+    <div class="member-topbar">
+      <div class="member-brand">
+        <h1>会员中心</h1>
+        <p>维护当前登录会员的基本资料、绑定信息、站内消息和密码设置。</p>
+      </div>
+      <div class="member-actions">
+        <a href="/" class="layui-btn layui-btn-primary">返回首页</a>
+        <a href="/index/login/logout" class="layui-btn layui-btn-normal">退出登录</a>
+      </div>
+    </div>
+
+    <div class="member-grid">
+      <aside class="panel profile-panel">
+        <div class="profile-avatar-wrap">
+          <div class="profile-avatar" id="member-avatar-display">
+            {if !empty($currentMember.avatar)}
+            <img src="{$currentMember.avatar}" alt="avatar">
+            {else /}
+            M
+            {/if}
+          </div>
+          <button type="button" class="layui-btn layui-btn-primary layui-border-blue" id="member-avatar-upload-trigger">上传头像</button>
+          <input type="hidden" id="member-avatar" name="avatar" value="{$currentMember.avatar|default=''}">
+        </div>
+        <h2 class="profile-name" id="member-name-display">{$currentMember.nickname|default='会员'}</h2>
+        <div class="profile-code" id="member-code-display">会员编号：{$currentMember.code|default='-'}</div>
+        <ul class="profile-list">
+          <li>
+            <strong>手机号</strong>
+            <span id="member-phone-display">{$currentMember.phone|default='-'}</span>
+          </li>
+          <li>
+            <strong>邮箱</strong>
+            <span id="member-email-display">{$currentMember.email|default='-'}</span>
+          </li>
+          <li>
+            <strong>登录时间</strong>
+            <span id="member-login-time-display">{$currentMember.login_time|default='-'}</span>
+          </li>
+          <li>
+            <strong>登录 IP</strong>
+            <span id="member-login-ip-display">{$currentMember.login_ip|default='-'}</span>
+          </li>
+          <li>
+            <strong>微信绑定</strong>
+            <span id="member-wechat-display">未绑定</span>
+          </li>
+        </ul>
+      </aside>
+
+      <section class="panel content-panel">
+        <div class="layui-tab layui-tab-brief content-card" lay-filter="member-center-tab">
+          <ul class="layui-tab-title">
+            <li class="layui-this" lay-id="profile">基本资料</li>
+            <li lay-id="binding">绑定信息</li>
+            <li lay-id="message">站内消息</li>
+            <li lay-id="password">修改密码</li>
+          </ul>
+          <div class="layui-tab-content">
+            <div class="layui-tab-item layui-show">
+              <div class="form-block">
+                <h3 class="form-title">基本资料</h3>
+                <p class="form-desc">昵称、生日、头像等资料修改后会立即写入 `quanjing_sys_member`。</p>
+                <form class="layui-form" lay-filter="member-profile-form">
+                  <div class="layui-row layui-col-space16">
+                    <div class="layui-col-md6">
+                      <div class="layui-form-item">
+                        <label class="layui-form-label">会员编号</label>
+                        <div class="layui-input-block">
+                          <input type="text" name="code" value="{$currentMember.code|default=''}" disabled class="layui-input">
+                        </div>
+                      </div>
+                    </div>
+                    <div class="layui-col-md6">
+                      <div class="layui-form-item">
+                        <label class="layui-form-label">昵称</label>
+                        <div class="layui-input-block">
+                          <input type="text" name="nickname" value="{$currentMember.nickname|default=''}" lay-verify="required" placeholder="请输入昵称" class="layui-input">
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="layui-row layui-col-space16">
+                    <div class="layui-col-md6">
+                      <div class="layui-form-item">
+                        <label class="layui-form-label">性别</label>
+                        <div class="layui-input-block">
+                          <select name="sex">
+                            <option value="0" {if $currentMember.sex eq 0}selected{/if}>保密</option>
+                            <option value="1" {if $currentMember.sex eq 1}selected{/if}>男</option>
+                            <option value="2" {if $currentMember.sex eq 2}selected{/if}>女</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="layui-col-md6">
+                      <div class="layui-form-item">
+                        <label class="layui-form-label">生日</label>
+                        <div class="layui-input-block">
+                          <input type="text" name="birthday" id="member-birthday" value="{$currentMember.birthday|default=''}" placeholder="请选择生日" class="layui-input">
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="layui-form-item">
+                    <label class="layui-form-label">头像</label>
+                    <div class="layui-input-block">
+                      <div class="avatar-upload-box">
+                        <div class="avatar-preview-mini" id="member-avatar-preview-mini">
+                          {if !empty($currentMember.avatar)}
+                          <img src="{$currentMember.avatar}" alt="avatar">
+                          {else /}
+                          未上传
+                          {/if}
+                        </div>
+                        <button type="button" class="layui-btn layui-btn-normal" id="member-avatar-upload-inline">选择图片</button>
+                        <div class="layui-word-aux">支持 jpg、jpeg、png、gif、bmp、webp，大小按系统上传配置限制。</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="layui-form-item layui-form-text">
+                    <label class="layui-form-label">备注</label>
+                    <div class="layui-input-block">
+                      <textarea name="remark" placeholder="请输入备注" class="layui-textarea">{$currentMember.remark|default=''}</textarea>
+                    </div>
+                  </div>
+
+                  <div class="layui-form-item">
+                    <div class="layui-input-block">
+                      <button class="layui-btn" lay-submit lay-filter="member-profile-submit">保存资料</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <div class="layui-tab-item">
+              <div class="form-block">
+                <h3 class="form-title">绑定信息</h3>
+                <p class="form-desc">集中查看当前会员账号已绑定的手机号、邮箱和微信状态。</p>
+                <div class="binding-list" id="member-binding-list">
+                  {volist name="memberBindingItems" id="item" empty="<div class='binding-item'><div class='binding-main'><div class='binding-value'>暂无绑定信息</div></div></div>"}
+                  <div class="binding-item">
+                    <div class="binding-mark{if $item.key eq 'wechat'} is-wechat{/if}">
+                      {if $item.key eq 'phone'}手机{elseif $item.key eq 'email' /}邮箱{else /}微信{/if}
+                    </div>
+                    <div class="binding-main">
+                      <div class="binding-heading">
+                        <div>
+                          <h4>{$item.label|default='-'}</h4>
+                          <p>
+                            {if $item.key neq 'wechat'}
+                            {$item.tips|default=''}
+                            {elseif $wechatLoginEnabled neq 1 /}
+                            系统尚未启用微信登录，当前不可绑定。
+                            {elseif $item.bound eq 1 /}
+                            {$item.tips|default='已绑定微信，可直接使用微信登录当前会员账号。'}
+                            {elseif $isWechatBrowser eq 1 /}
+                            请在微信内发起绑定，绑定后可直接使用微信登录当前会员账号。
+                            {else /}
+                            请在微信内打开会员中心后再发起微信绑定。
+                            {/if}
+                          </p>
+                        </div>
+                        <span class="wechat-bind-status{if $item.action eq 'none'} is-off{elseif $item.bound neq 1 /} is-off{/if}">
+                          {if $item.action eq 'none'}
+                          未接入
+                          {elseif $item.key eq 'wechat' /}
+                            {if $wechatLoginEnabled neq 1}
+                              {if $item.bound neq 1}
+                              未启用
+                              {else /}
+                              已绑定
+                              {/if}
+                            {elseif $item.bound eq 1 /}
+                            已绑定
+                            {else /}
+                            未绑定
+                            {/if}
+                          {elseif $item.bound eq 1 /}
+                          已绑定
+                          {else /}
+                          未绑定
+                          {/if}
+                        </span>
+                      </div>
+                      <div class="binding-value">{$item.display|default='-'}</div>
+                    </div>
+                    <div class="binding-actions">
+                      {if $item.action eq 'phone'}
+                        {if $item.bound eq 1}
+                        <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" data-action="phone-unbind">解除绑定</button>
+                        {else /}
+                        <button type="button" class="layui-btn layui-btn-normal layui-btn-sm" data-action="phone-bind">绑定手机</button>
+                        {/if}
+                      {elseif $item.action eq 'email' /}
+                        {if $item.bound eq 1}
+                        <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" data-action="email-unbind">解除绑定</button>
+                        {else /}
+                        <button type="button" class="layui-btn layui-btn-normal layui-btn-sm" data-action="email-bind">绑定邮箱</button>
+                        {/if}
+                      {elseif $item.action eq 'wechat' /}
+                        {if $wechatLoginEnabled neq 1}
+                        <span class="binding-disabled">未启用</span>
+                        {elseif $item.bound eq 1 /}
+                        <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" data-action="wechat-unbind">解除绑定</button>
+                        {else /}
+                        <button type="button" class="layui-btn layui-btn-normal layui-btn-sm" data-action="wechat-bind">绑定微信</button>
+                        {/if}
+                      {else /}
+                      <span class="binding-disabled">暂不可操作</span>
+                      {/if}
+                    </div>
+                  </div>
+                  {/volist}
+                </div>
+              </div>
+            </div>
+
+            <div class="layui-tab-item">
+              <div class="form-block">
+                <h3 class="form-title">站内消息</h3>
+                <p class="form-desc">查看后台发送给当前会员的站内消息，打开详情后会自动标记为已读。</p>
+                <div class="message-toolbar">
+                  <div class="message-filter">
+                    <button type="button" class="layui-btn layui-btn-sm" data-read-filter="" id="member-message-filter-all">全部消息</button>
+                    <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" data-read-filter="0">未读消息</button>
+                    <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" data-read-filter="1">已读消息</button>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                    <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" id="member-message-read-all-btn">全部已读</button>
+                    <a href="/index/message/index" class="layui-btn layui-btn-primary layui-btn-sm">独立消息页</a>
+                    <div class="message-summary" id="member-message-summary">未读 0 条</div>
+                  </div>
+                </div>
+                <div class="message-list" id="member-message-list"></div>
+                <div class="message-load-more" id="member-message-load-more" style="display:none;">
+                  <button type="button" class="layui-btn layui-btn-primary" id="member-message-more-btn">加载更多</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="layui-tab-item">
+              <div class="form-block">
+                <h3 class="form-title">修改密码</h3>
+                <p class="form-desc">修改成功后当前登录状态保留，后续请使用新密码登录。微信首次自动注册的会员，如果还没有密码，原密码可留空。</p>
+                <form class="layui-form" lay-filter="member-password-form">
+                  <div class="layui-form-item">
+                    <label class="layui-form-label">原密码</label>
+                    <div class="layui-input-block">
+                      <input type="password" name="old_password" placeholder="已有密码请输入原密码，首次设置可留空" class="layui-input">
+                    </div>
+                  </div>
+                  <div class="layui-form-item">
+                    <label class="layui-form-label">新密码</label>
+                    <div class="layui-input-block">
+                      <input type="password" name="password" lay-verify="required" placeholder="请输入新密码" class="layui-input">
+                    </div>
+                  </div>
+                  <div class="layui-form-item">
+                    <label class="layui-form-label">确认密码</label>
+                    <div class="layui-input-block">
+                      <input type="password" name="repass" lay-verify="required" placeholder="请再次输入新密码" class="layui-input">
+                    </div>
+                  </div>
+                  <div class="layui-form-item">
+                    <div class="layui-input-block">
+                      <button class="layui-btn" lay-submit lay-filter="member-password-submit">修改密码</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  {include file="common/foot"}
+  <script>
+  layui.config({
+    base: '/app/admin/'
+  }).extend({
+    uploadflow: 'modules/uploadflow'
+  }).use(['form', 'layer', 'laydate', 'element', 'uploadflow'], function () {
+    var $ = layui.$;
+    var element = layui.element;
+    var form = layui.form;
+    var layer = layui.layer;
+    var laydate = layui.laydate;
+    var uploadflow = layui.uploadflow;
+    var memberData = null;
+    var messageState = {
+      page: 1,
+      limit: 10,
+      readStatus: '',
+      loading: false,
+      hasMore: false,
+      list: []
+    };
+    var wechatLoginEnabled = {if $wechatLoginEnabled}true{else /}false{/if};
+    var isWechatBrowser = {if $isWechatBrowser}true{else /}false{/if};
+
+    laydate.render({
+      elem: '#member-birthday',
+      type: 'date'
+    });
+
+    loadMemberDetail();
+    loadMessageUnreadCount();
+    loadMessageList(true);
+
+    uploadflow.bindButton({
+      elem: '#member-avatar-upload-trigger',
+      scene: 'image',
+      acceptMime: 'image/*',
+      done: function (res) {
+        handleAvatarUploadResult(res);
+      },
+      fail: function () {
+        layer.msg('头像上传请求失败');
+      }
+    });
+
+    uploadflow.bindButton({
+      elem: '#member-avatar-upload-inline',
+      scene: 'image',
+      acceptMime: 'image/*',
+      done: function (res) {
+        handleAvatarUploadResult(res);
+      },
+      fail: function () {
+        layer.msg('头像上传请求失败');
+      }
+    });
+
+    form.on('submit(member-profile-submit)', function (obj) {
+      var field = obj.field;
+      field.avatar = $('#member-avatar').val();
+
+      $.post('/index/member/updateProfile', field, function (res) {
+        if (res.code !== 200) {
+          handleUnauthorized(res);
+          layer.msg(res.msg || '资料保存失败');
+          return;
+        }
+
+        layer.msg(res.msg || '资料保存成功', {icon: 1, time: 1000}, function () {
+          loadMemberDetail();
+        });
+      }, 'json').fail(function () {
+        layer.msg('资料保存请求失败');
+      });
+
+      return false;
+    });
+
+    form.on('submit(member-password-submit)', function (obj) {
+      var field = obj.field;
+      if (field.password !== field.repass) {
+        layer.msg('两次密码输入不一致');
+        return false;
+      }
+
+      $.post('/index/member/changePassword', field, function (res) {
+        if (res.code !== 200) {
+          handleUnauthorized(res);
+          layer.msg(res.msg || '密码修改失败');
+          return;
+        }
+
+        form.val('member-password-form', {
+          old_password: '',
+          password: '',
+          repass: ''
+        });
+        layer.msg(res.msg || '密码修改成功', {icon: 1});
+      }, 'json').fail(function () {
+        layer.msg('密码修改请求失败');
+      });
+
+      return false;
+    });
+
+    $('#member-binding-list').on('click', '[data-action="profile"]', function () {
+      element.tabChange('member-center-tab', 'profile');
+    });
+
+    $('#member-binding-list').on('click', '[data-action="wechat-bind"]', function () {
+      location.href = '/index/member/wechatBind';
+    });
+
+    $('#member-binding-list').on('click', '[data-action="wechat-unbind"]', function () {
+      unbindWechat();
+    });
+
+    $('#member-binding-list').on('click', '[data-action="email-bind"]', function () {
+      openEmailBindDialog();
+    });
+
+    $('#member-binding-list').on('click', '[data-action="email-unbind"]', function () {
+      unbindEmail();
+    });
+
+    $('#member-binding-list').on('click', '[data-action="phone-bind"]', function () {
+      openPhoneBindDialog();
+    });
+
+    $('#member-binding-list').on('click', '[data-action="phone-unbind"]', function () {
+      unbindPhone();
+    });
+
+    $('[data-read-filter]').on('click', function () {
+      $('[data-read-filter]').removeClass('layui-btn').addClass('layui-btn-primary');
+      $(this).removeClass('layui-btn-primary').addClass('layui-btn');
+      messageState.readStatus = String($(this).data('read-filter') || '');
+      loadMessageList(true);
+    });
+
+    $('#member-message-more-btn').on('click', function () {
+      if (!messageState.loading && messageState.hasMore) {
+        messageState.page += 1;
+        loadMessageList(false);
+      }
+    });
+
+    $('#member-message-read-all-btn').on('click', function () {
+      $.post('/index/message/readAll', {}, function (res) {
+        if (res.code !== 200) {
+          handleUnauthorized(res);
+          layer.msg(res.msg || '全部已读失败');
+          return;
+        }
+
+        layer.msg(res.msg || '操作成功', {icon: 1});
+        loadMessageUnreadCount();
+        loadMessageList(true);
+      }, 'json').fail(function () {
+        layer.msg('全部已读请求失败');
+      });
+    });
+
+    $('#member-message-list').on('click', '.message-item', function () {
+      var id = Number($(this).data('id') || 0);
+      if (id > 0) {
+        openMessageDetail(id);
+      }
+    });
+
+    function loadMemberDetail() {
+      $.get('/index/member/detail', function (res) {
+        if (res.code !== 200) {
+          handleUnauthorized(res);
+          layer.msg(res.msg || '读取会员信息失败');
+          return;
+        }
+
+        memberData = res.data || {};
+        form.val('member-profile-form', memberData);
+        form.render();
+        renderMemberCard(memberData);
+        renderBindingList(memberData);
+      }, 'json').fail(function () {
+        layer.msg('读取会员信息失败');
+      });
+    }
+
+    function loadMessageUnreadCount() {
+      $.get('/index/message/unreadCount', function (res) {
+        if (res.code !== 200) {
+          return;
+        }
+
+        var count = Number((res.data || {}).count || 0);
+        $('#member-message-summary').text('未读 ' + count + ' 条');
+      }, 'json');
+    }
+
+    function loadMessageList(reset) {
+      if (messageState.loading) {
+        return;
+      }
+
+      if (reset) {
+        messageState.page = 1;
+        messageState.list = [];
+      }
+
+      messageState.loading = true;
+
+      $.get('/index/message/page', {
+        page: messageState.page,
+        limit: messageState.limit,
+        read_status: messageState.readStatus
+      }, function (res) {
+        messageState.loading = false;
+        if (res.code !== 200) {
+          handleUnauthorized(res);
+          layer.msg(res.msg || '读取站内消息失败');
+          return;
+        }
+
+        var payload = res.data || {};
+        var list = Array.isArray(payload.list) ? payload.list : [];
+
+        if (reset) {
+          messageState.list = list;
+        } else {
+          messageState.list = messageState.list.concat(list);
+        }
+
+        messageState.hasMore = Number(payload.has_more || 0) === 1;
+        renderMessageList();
+      }, 'json').fail(function () {
+        messageState.loading = false;
+        layer.msg('读取站内消息失败');
+      });
+    }
+
+    function renderMessageList() {
+      var list = messageState.list || [];
+      if (!list.length) {
+        $('#member-message-list').html('<div class="message-empty">暂无站内消息</div>');
+        $('#member-message-load-more').hide();
+        return;
+      }
+
+      var html = list.map(function (item) {
+        var unread = Number(item.read_status || 0) !== 1;
+        var classes = unread ? 'message-item is-unread' : 'message-item';
+        var statusHtml = unread
+          ? '<span class="wechat-bind-status">未读</span>'
+          : '<span class="wechat-bind-status is-off">已读</span>';
+
+        return ''
+          + '<div class="' + classes + '" data-id="' + Number(item.id || 0) + '">'
+          + '  <div class="message-item-head">'
+          + '    <h4 class="message-item-title">' + escapeHtml(item.title || '站内消息') + '</h4>'
+          + '    ' + statusHtml
+          + '  </div>'
+          + '  <div class="message-item-meta">'
+          + '    <span>业务类型：' + escapeHtml(item.biz_type || 'system') + '</span>'
+          + '    <span>发送时间：' + escapeHtml(item.send_time || item.create_time || '-') + '</span>'
+          + '  </div>'
+          + '  <div class="message-item-summary">' + escapeHtml(item.summary || '暂无摘要') + '</div>'
+          + '</div>';
+      }).join('');
+
+      $('#member-message-list').html(html);
+      $('#member-message-load-more').toggle(messageState.hasMore);
+    }
+
+    function openMessageDetail(id) {
+      $.get('/index/message/detail', {id: id}, function (res) {
+        if (res.code !== 200) {
+          handleUnauthorized(res);
+          layer.msg(res.msg || '读取消息详情失败');
+          return;
+        }
+
+        var data = res.data || {};
+        layer.open({
+          type: 1,
+          title: false,
+          area: ['760px', '620px'],
+          shadeClose: true,
+          content: renderMessageDetailHtml(data),
+          success: function () {
+            if (Number(data.read_status || 0) !== 1) {
+              $.post('/index/message/read', {id: id}, function () {
+                loadMessageUnreadCount();
+                loadMessageList(true);
+              }, 'json');
+            }
+          }
+        });
+      }, 'json').fail(function () {
+        layer.msg('读取消息详情失败');
+      });
+    }
+
+    function renderMessageDetailHtml(data) {
+      return ''
+        + '<div class="message-detail">'
+        + '  <h3>' + escapeHtml(data.title || '站内消息') + '</h3>'
+        + '  <div class="message-detail-meta">'
+        + '    <span>业务类型：' + escapeHtml(data.biz_type || 'system') + '</span>'
+        + '    <span>发送时间：' + escapeHtml(data.send_time || data.create_time || '-') + '</span>'
+        + '    <span>阅读状态：' + (Number(data.read_status || 0) === 1 ? '已读' : '未读') + '</span>'
+        + '  </div>'
+        + '  <div class="message-detail-summary">' + escapeHtml(data.summary || '暂无摘要') + '</div>'
+        + '  <div class="message-detail-content">' + formatMessageContent(data.content || '') + '</div>'
+        + '</div>';
+    }
+
+    function formatMessageContent(content) {
+      return escapeHtml(content).replace(/\r\n|\r|\n/g, '<br>');
+    }
+
+    function handleAvatarUploadResult(res) {
+      if (res.code !== 200) {
+        handleUnauthorized(res);
+        layer.msg(res.msg || '头像上传失败');
+        return;
+      }
+
+      var avatarUrl = res.data && res.data.url ? res.data.url : '';
+      $('#member-avatar').val(avatarUrl);
+      renderAvatar(avatarUrl, memberData && memberData.nickname ? memberData.nickname : 'M');
+      layer.msg(res.msg || '头像上传成功', {icon: 1});
+    }
+
+    function handleUnauthorized(res) {
+      if (res.code === 401 && res.data && res.data.redirect) {
+        setTimeout(function () {
+          location.href = res.data.redirect;
+        }, 600);
+      }
+    }
+
+    function renderMemberCard(data) {
+      $('#member-name-display').text(data.nickname || '会员');
+      $('#member-code-display').text('会员编号：' + (data.code || '-'));
+      $('#member-phone-display').text(data.phone || '-');
+      $('#member-email-display').text(data.email || '-');
+      $('#member-login-time-display').text(data.login_time || '-');
+      $('#member-login-ip-display').text(data.login_ip || '-');
+      $('#member-wechat-display').text(Number(data.wechat_bound || 0) === 1 ? (data.wechat_openid_mask || '已绑定') : '未绑定');
+      $('#member-avatar').val(data.avatar || '');
+      renderAvatar(data.avatar || '', data.nickname || 'M');
+    }
+
+    function renderBindingList(data) {
+      var items = Array.isArray(data.binding_items) ? data.binding_items : [];
+      if (!items.length) {
+        $('#member-binding-list').html('<div class="binding-item"><div class="binding-main"><div class="binding-value">暂无绑定信息</div></div></div>');
+        return;
+      }
+
+      var html = items.map(function (item) {
+        var bound = Number(item.bound || 0) === 1;
+        var statusClass = bound ? '' : ' is-off';
+        var statusText = resolveBindingStatusText(item, bound);
+        var desc = resolveBindingDesc(item, bound);
+
+        return ''
+          + '<div class="binding-item">'
+          + '  <div class="binding-mark ' + escapeHtml(resolveBindingMarkClass(item)) + '">' + escapeHtml(resolveBindingMarkText(item)) + '</div>'
+          + '  <div class="binding-main">'
+          + '    <div class="binding-heading">'
+          + '      <div>'
+          + '        <h4>' + escapeHtml(item.label || '-') + '</h4>'
+          + '        <p>' + escapeHtml(desc) + '</p>'
+          + '      </div>'
+          + '      <span class="wechat-bind-status' + statusClass + '">' + statusText + '</span>'
+          + '    </div>'
+          + '    <div class="binding-value">' + escapeHtml(item.display || '-') + '</div>'
+          + '  </div>'
+          + '  <div class="binding-actions">' + renderBindingActions(item, bound) + '</div>'
+          + '</div>';
+      }).join('');
+
+      $('#member-binding-list').html(html);
+    }
+
+    function resolveBindingStatusText(item, bound) {
+      if ((item.action || '') === 'none') {
+        return '未接入';
+      }
+
+      if ((item.key || '') === 'wechat' && !wechatLoginEnabled && !bound) {
+        return '未启用';
+      }
+
+      return bound ? '已绑定' : '未绑定';
+    }
+
+    function resolveBindingDesc(item, bound) {
+      if ((item.key || '') !== 'wechat') {
+        return item.tips || '';
+      }
+
+      if (!wechatLoginEnabled) {
+        return '系统尚未启用微信登录，当前不可绑定。';
+      }
+
+      if (bound) {
+        return item.tips || '已绑定微信，可直接使用微信登录当前会员账号。';
+      }
+
+      if (isWechatBrowser) {
+        return '请在微信内发起绑定，绑定后可直接使用微信登录当前会员账号。';
+      }
+
+      return '请在微信内打开会员中心后再发起微信绑定。';
+    }
+
+    function renderBindingActions(item, bound) {
+      if ((item.action || '') === 'profile') {
+        return '<button type="button" class="layui-btn layui-btn-primary layui-btn-sm" data-action="profile">去维护</button>';
+      }
+
+      if ((item.action || '') === 'phone') {
+        if (bound) {
+          return '<button type="button" class="layui-btn layui-btn-primary layui-btn-sm" data-action="phone-unbind">解除绑定</button>';
+        }
+
+        return '<button type="button" class="layui-btn layui-btn-normal layui-btn-sm" data-action="phone-bind">绑定手机</button>';
+      }
+
+      if ((item.action || '') === 'email') {
+        if (bound) {
+          return '<button type="button" class="layui-btn layui-btn-primary layui-btn-sm" data-action="email-unbind">解除绑定</button>';
+        }
+
+        return '<button type="button" class="layui-btn layui-btn-normal layui-btn-sm" data-action="email-bind">绑定邮箱</button>';
+      }
+
+      if ((item.action || '') === 'wechat') {
+        if (!wechatLoginEnabled) {
+          return '<span class="binding-disabled">未启用</span>';
+        }
+
+        if (bound) {
+          return '<button type="button" class="layui-btn layui-btn-primary layui-btn-sm" data-action="wechat-unbind">解除绑定</button>';
+        }
+
+        return '<button type="button" class="layui-btn layui-btn-normal layui-btn-sm" data-action="wechat-bind">绑定微信</button>';
+      }
+
+      return '<span class="binding-disabled">暂不可操作</span>';
+    }
+
+    function resolveBindingMarkText(item) {
+      switch (item.key) {
+        case 'phone':
+          return '手机';
+        case 'email':
+          return '邮箱';
+        case 'wechat':
+          return '微信';
+        default:
+          return '';
+      }
+    }
+
+    function resolveBindingMarkClass(item) {
+      if ((item.key || '') === 'wechat') {
+        return 'is-wechat';
+      }
+
+      return '';
+    }
+
+    function openPhoneBindDialog() {
+      var currentPhone = memberData && memberData.phone ? memberData.phone : '';
+      var dialogIndex = layer.open({
+        type: 1,
+        title: '绑定手机号',
+        area: ['460px', '320px'],
+        content: [
+          '<div style="padding:24px 26px 12px;">',
+          '  <div class="layui-form" lay-filter="member-phone-bind-form">',
+          '    <div class="layui-form-item">',
+          '      <label class="layui-form-label">手机号</label>',
+          '      <div class="layui-input-block">',
+          '        <input type="text" name="phone" placeholder="请输入待绑定手机号" autocomplete="off" class="layui-input" value="' + escapeHtml(currentPhone) + '">',
+          '      </div>',
+          '    </div>',
+          '    <div class="layui-form-item">',
+          '      <label class="layui-form-label">验证码</label>',
+          '      <div class="layui-input-block">',
+          '        <div style="display:flex;gap:10px;">',
+          '          <input type="text" name="phone_code" placeholder="请输入短信验证码" autocomplete="off" class="layui-input">',
+          '          <button type="button" class="layui-btn layui-btn-primary" id="member-phone-code-btn" style="flex:0 0 126px;">发送验证码</button>',
+          '        </div>',
+          '      </div>',
+          '    </div>',
+          '    <div class="layui-word-aux" style="margin-left:110px;">验证码 10 分钟内有效，发送频率限制为 60 秒一次。</div>',
+          '  </div>',
+          '</div>'
+        ].join(''),
+        btn: ['确认绑定', '取消'],
+        success: function () {
+          $('#member-phone-code-btn').on('click', function () {
+            sendPhoneBindCode();
+          });
+        },
+        yes: function () {
+          submitPhoneBind(dialogIndex);
+        }
+      });
+    }
+
+    function sendPhoneBindCode() {
+      var phone = String($('[lay-filter="member-phone-bind-form"] input[name="phone"]').val() || '').trim();
+      if (!phone) {
+        layer.msg('请输入手机号');
+        return;
+      }
+
+      $.post('/index/member/sendPhoneBindCode', {phone: phone}, function (res) {
+        if (res.code !== 200) {
+          handleUnauthorized(res);
+          layer.msg(res.msg || '验证码发送失败');
+          return;
+        }
+
+        layer.msg(res.msg || '短信验证码已发送', {icon: 1});
+      }, 'json').fail(function () {
+        layer.msg('验证码发送请求失败');
+      });
+    }
+
+    function submitPhoneBind(dialogIndex) {
+      var phone = String($('[lay-filter="member-phone-bind-form"] input[name="phone"]').val() || '').trim();
+      var phoneCode = String($('[lay-filter="member-phone-bind-form"] input[name="phone_code"]').val() || '').trim();
+
+      if (!phone) {
+        layer.msg('请输入手机号');
+        return;
+      }
+
+      if (!phoneCode) {
+        layer.msg('请输入短信验证码');
+        return;
+      }
+
+      $.post('/index/member/bindPhone', {
+        phone: phone,
+        phone_code: phoneCode
+      }, function (res) {
+        if (res.code !== 200) {
+          handleUnauthorized(res);
+          layer.msg(res.msg || '手机号绑定失败');
+          return;
+        }
+
+        layer.close(dialogIndex);
+        layer.msg(res.msg || '手机号绑定成功', {icon: 1, time: 1000}, function () {
+          loadMemberDetail();
+        });
+      }, 'json').fail(function () {
+        layer.msg('手机号绑定请求失败');
+      });
+    }
+
+    function unbindPhone() {
+      if (!memberData || Number(memberData.phone_bound || 0) !== 1) {
+        layer.msg('当前会员尚未绑定手机号');
+        return;
+      }
+
+      layer.confirm('确认解除当前会员已绑定的手机号吗？', {icon: 3, title: '提示'}, function (index) {
+        layer.close(index);
+
+        $.post('/index/member/unbindPhone', {}, function (res) {
+          if (res.code !== 200) {
+            handleUnauthorized(res);
+            layer.msg(res.msg || '手机号解绑失败');
+            return;
+          }
+
+          layer.msg(res.msg || '手机号解绑成功', {icon: 1, time: 1000}, function () {
+            loadMemberDetail();
+          });
+        }, 'json').fail(function () {
+          layer.msg('手机号解绑请求失败');
+        });
+      });
+    }
+
+    function openEmailBindDialog() {
+      var currentEmail = memberData && memberData.email ? memberData.email : '';
+      var dialogIndex = layer.open({
+        type: 1,
+        title: '绑定邮箱',
+        area: ['460px', '320px'],
+        content: [
+          '<div style="padding:24px 26px 12px;">',
+          '  <div class="layui-form" lay-filter="member-email-bind-form">',
+          '    <div class="layui-form-item">',
+          '      <label class="layui-form-label">邮箱地址</label>',
+          '      <div class="layui-input-block">',
+          '        <input type="text" name="email" placeholder="请输入待绑定邮箱" autocomplete="off" class="layui-input" value="' + escapeHtml(currentEmail) + '">',
+          '      </div>',
+          '    </div>',
+          '    <div class="layui-form-item">',
+          '      <label class="layui-form-label">验证码</label>',
+          '      <div class="layui-input-block">',
+          '        <div style="display:flex;gap:10px;">',
+          '          <input type="text" name="email_code" placeholder="请输入邮箱验证码" autocomplete="off" class="layui-input">',
+          '          <button type="button" class="layui-btn layui-btn-primary" id="member-email-code-btn" style="flex:0 0 126px;">发送验证码</button>',
+          '        </div>',
+          '      </div>',
+          '    </div>',
+          '    <div class="layui-word-aux" style="margin-left:110px;">验证码 10 分钟内有效，发送频率限制为 60 秒一次。</div>',
+          '  </div>',
+          '</div>'
+        ].join(''),
+        btn: ['确认绑定', '取消'],
+        success: function () {
+          $('#member-email-code-btn').on('click', function () {
+            sendEmailBindCode();
+          });
+        },
+        yes: function () {
+          submitEmailBind(dialogIndex);
+        }
+      });
+    }
+
+    function sendEmailBindCode() {
+      var email = String($('[lay-filter="member-email-bind-form"] input[name="email"]').val() || '').trim();
+      if (!email) {
+        layer.msg('请输入邮箱地址');
+        return;
+      }
+
+      $.post('/index/member/sendEmailBindCode', {email: email}, function (res) {
+        if (res.code !== 200) {
+          handleUnauthorized(res);
+          layer.msg(res.msg || '验证码发送失败');
+          return;
+        }
+
+        layer.msg(res.msg || '邮箱验证码已发送', {icon: 1});
+      }, 'json').fail(function () {
+        layer.msg('验证码发送请求失败');
+      });
+    }
+
+    function submitEmailBind(dialogIndex) {
+      var email = String($('[lay-filter="member-email-bind-form"] input[name="email"]').val() || '').trim();
+      var emailCode = String($('[lay-filter="member-email-bind-form"] input[name="email_code"]').val() || '').trim();
+
+      if (!email) {
+        layer.msg('请输入邮箱地址');
+        return;
+      }
+
+      if (!emailCode) {
+        layer.msg('请输入邮箱验证码');
+        return;
+      }
+
+      $.post('/index/member/bindEmail', {
+        email: email,
+        email_code: emailCode
+      }, function (res) {
+        if (res.code !== 200) {
+          handleUnauthorized(res);
+          layer.msg(res.msg || '邮箱绑定失败');
+          return;
+        }
+
+        layer.close(dialogIndex);
+        layer.msg(res.msg || '邮箱绑定成功', {icon: 1, time: 1000}, function () {
+          loadMemberDetail();
+        });
+      }, 'json').fail(function () {
+        layer.msg('邮箱绑定请求失败');
+      });
+    }
+
+    function unbindEmail() {
+      if (!memberData || Number(memberData.email_bound || 0) !== 1) {
+        layer.msg('当前会员尚未绑定邮箱');
+        return;
+      }
+
+      layer.confirm('确认解除当前会员已绑定的邮箱吗？', {icon: 3, title: '提示'}, function (index) {
+        layer.close(index);
+
+        $.post('/index/member/unbindEmail', {}, function (res) {
+          if (res.code !== 200) {
+            handleUnauthorized(res);
+            layer.msg(res.msg || '邮箱解绑失败');
+            return;
+          }
+
+          layer.msg(res.msg || '邮箱解绑成功', {icon: 1, time: 1000}, function () {
+            loadMemberDetail();
+          });
+        }, 'json').fail(function () {
+          layer.msg('邮箱解绑请求失败');
+        });
+      });
+    }
+
+    function unbindWechat() {
+      if (!memberData || Number(memberData.wechat_bound || 0) !== 1) {
+        layer.msg('当前会员尚未绑定微信');
+        return;
+      }
+
+      layer.confirm('确认解除当前会员与微信账号的绑定关系吗？', {icon: 3, title: '提示'}, function (index) {
+        layer.close(index);
+
+        $.post('/index/member/unbindWechat', {}, function (res) {
+          if (res.code !== 200) {
+            handleUnauthorized(res);
+            layer.msg(res.msg || '微信解绑失败');
+            return;
+          }
+
+          layer.msg(res.msg || '微信解绑成功', {icon: 1, time: 1000}, function () {
+            loadMemberDetail();
+          });
+        }, 'json').fail(function () {
+          layer.msg('微信解绑请求失败');
+        });
+      });
+    }
+
+    function renderAvatar(url, nickname) {
+      var initial = nickname ? nickname.substring(0, 1) : 'M';
+      var avatarHtml = url
+        ? '<img src="' + escapeHtml(url) + '" alt="avatar">'
+        : escapeHtml(initial);
+      var previewHtml = url
+        ? '<img src="' + escapeHtml(url) + '" alt="avatar">'
+        : '未上传';
+
+      $('#member-avatar-display').html(avatarHtml);
+      $('#member-avatar-preview-mini').html(previewHtml);
+    }
+
+    function escapeHtml(text) {
+      return String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  });
+  </script>
+</body>
+</html>

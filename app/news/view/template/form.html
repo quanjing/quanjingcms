@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {include file="common/head"}
+  <style>
+    .news-template-form-page {
+      padding: 20px;
+    }
+
+    .news-template-form .layui-form-label {
+      width: 110px;
+      white-space: nowrap;
+      box-sizing: border-box;
+    }
+
+    .news-template-form .layui-input-block {
+      margin-left: 110px;
+    }
+
+    .news-template-preview-box {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .news-template-preview {
+      width: 180px;
+      height: 120px;
+      border: 1px solid #e2e2e2;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #fafafa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .news-template-preview img {
+      max-width: 100%;
+      max-height: 100%;
+      display: block;
+    }
+
+    .news-template-preview-empty {
+      color: #999;
+      font-size: 12px;
+    }
+
+    .news-site-hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="layui-fluid news-template-form-page">
+    <form class="layui-form news-template-form" lay-filter="LAY-news-template-form">
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6 news-site-hidden">
+          <div class="layui-form-item">
+            <label class="layui-form-label">所属站点</label>
+            <div class="layui-input-block">
+              <select name="site_id" id="LAY-news-template-site"></select>
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">模板名称</label>
+            <div class="layui-input-block">
+              <input type="text" name="name" lay-verify="required" autocomplete="off" placeholder="请输入模板名称" class="layui-input">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">模板标识</label>
+            <div class="layui-input-block">
+              <input type="text" name="identifier" lay-verify="required" autocomplete="off" placeholder="如：default、enterprise" class="layui-input">
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">模板目录</label>
+            <div class="layui-input-block">
+              <input type="text" name="theme_dir" lay-verify="required" autocomplete="off" placeholder="如：themes/default" class="layui-input">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">模板版本</label>
+            <div class="layui-input-block">
+              <input type="text" name="version" autocomplete="off" placeholder="如：1.0.0" class="layui-input">
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">模板作者</label>
+            <div class="layui-input-block">
+              <input type="text" name="author" autocomplete="off" placeholder="请输入模板作者" class="layui-input">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item">
+        <label class="layui-form-label">预览图</label>
+        <div class="layui-input-block">
+          <div class="news-template-preview-box">
+            <div class="news-template-preview" id="LAY-news-template-preview">
+              <span class="news-template-preview-empty">暂无预览图</span>
+            </div>
+            <div style="flex:1;">
+              <div class="layui-input-inline" style="width: calc(100% - 140px);">
+                <input type="text" name="preview_image" id="LAY-news-template-preview-input" autocomplete="off" placeholder="预览图地址" class="layui-input">
+              </div>
+              <button type="button" class="layui-btn layui-btn-normal" id="LAY-news-template-preview-upload">上传图片</button>
+              <div class="layui-word-aux" style="margin-top: 10px;">用于模板列表预览展示。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">模板说明</label>
+        <div class="layui-input-block">
+          <textarea name="description" placeholder="请输入模板说明" class="layui-textarea"></textarea>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md4">
+          <div class="layui-form-item">
+            <label class="layui-form-label">当前模板</label>
+            <div class="layui-input-block">
+              <select name="is_default">
+                <option value="0">否</option>
+                <option value="1">是</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md4">
+          <div class="layui-form-item">
+            <label class="layui-form-label">状态</label>
+            <div class="layui-input-block">
+              <select name="status">
+                <option value="0">启用</option>
+                <option value="1">停用</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md4">
+          <div class="layui-form-item">
+            <label class="layui-form-label">排序</label>
+            <div class="layui-input-block">
+              <input type="number" name="sort" autocomplete="off" placeholder="请输入排序值" class="layui-input">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">备注</label>
+        <div class="layui-input-block">
+          <textarea name="remark" placeholder="请输入备注" class="layui-textarea"></textarea>
+        </div>
+      </div>
+
+      <div class="layui-hide">
+        <button type="submit" class="layui-btn" lay-submit lay-filter="LAY-news-template-submit" id="LAY-news-template-submit">提交</button>
+      </div>
+    </form>
+  </div>
+
+  {include file="common/foot"}
+  <script>
+  layui.config({
+    base: '/app/admin/'
+  }).use(['index', 'form', 'layer', 'uploadflow'], function () {
+    var $ = layui.$;
+    var form = layui.form;
+    var layer = layui.layer;
+    var uploadflow = layui.uploadflow;
+    var templateId = Number('{$id|default=0}');
+    var siteOptions = {$siteOptionsJson|raw};
+
+    renderSiteOptions();
+    initUploader();
+
+    if (templateId > 0) {
+      $.get('/news/template/detail', {id: templateId}, function (res) {
+        if (res.code !== 200) {
+          layer.msg(res.msg || '读取模板信息失败');
+          return;
+        }
+
+        form.val('LAY-news-template-form', res.data || {});
+        renderPreview((res.data && res.data.preview_image) || '');
+      }, 'json').fail(function () {
+        layer.msg('读取模板信息失败');
+      });
+    } else {
+      form.val('LAY-news-template-form', {
+        site_id: siteOptions.length ? Number(siteOptions[0].id || 0) : 0,
+        is_default: 0,
+        status: 0,
+        sort: 0
+      });
+    }
+
+    $('#LAY-news-template-preview-input').on('input', function () {
+      renderPreview($(this).val());
+    });
+
+    function renderSiteOptions() {
+      var html = ['<option value="0">默认站点</option>'];
+      layui.each(siteOptions || [], function (_, item) {
+        html.push('<option value="' + Number(item.id || 0) + '">' + escapeHtml(item.site_name || '-') + '</option>');
+      });
+      $('#LAY-news-template-site').html(html.join(''));
+      form.render('select');
+    }
+
+    function initUploader() {
+      uploadflow.bindButton({
+        elem: '#LAY-news-template-preview-upload',
+        scene: 'image',
+        acceptMime: 'image/*',
+        done: function (res) {
+          if (res.code !== 200) {
+            layer.msg(res.msg || '上传失败');
+            return;
+          }
+
+          var url = res.data && res.data.url ? res.data.url : '';
+          $('#LAY-news-template-preview-input').val(url);
+          renderPreview(url);
+          layer.msg(res.msg || '上传成功');
+        },
+        fail: function () {
+          layer.msg('上传请求失败');
+        }
+      });
+    }
+
+    function renderPreview(url) {
+      var preview = $('#LAY-news-template-preview');
+      if (!url) {
+        preview.html('<span class="news-template-preview-empty">暂无预览图</span>');
+        return;
+      }
+
+      preview.html('<img src="' + escapeHtml(url) + '" alt="preview">');
+    }
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  });
+  </script>
+</body>
+</html>

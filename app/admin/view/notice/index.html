@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {include file="common/head"}
+  <style>
+    .notice-page {
+      padding: 16px;
+    }
+
+    .notice-table-card {
+      height: calc(100vh - 105px);
+    }
+
+    .notice-table-card .layui-card-body {
+      height: 100%;
+      box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+  <div class="layui-fluid notice-page">
+    <div class="layui-card">
+      <div class="layui-card-body">
+        <form class="layui-form layui-form-pane" lay-filter="notice-search-form">
+          <div class="layui-row layui-col-space12">
+            <div class="layui-col-md3">
+              <label class="layui-form-label">关键字</label>
+              <div class="layui-input-block">
+                <input type="text" name="keyword" placeholder="标题 / 摘要 / 内容" autocomplete="off" class="layui-input">
+              </div>
+            </div>
+            <div class="layui-col-md2">
+              <label class="layui-form-label">类型</label>
+              <div class="layui-input-block">
+                <select name="type">
+                  <option value="">全部</option>
+                  <option value="1">通知</option>
+                  <option value="2">公告</option>
+                </select>
+              </div>
+            </div>
+            <div class="layui-col-md2">
+              <label class="layui-form-label">状态</label>
+              <div class="layui-input-block">
+                <select name="status">
+                  <option value="">全部</option>
+                  <option value="0">正常</option>
+                  <option value="1">关闭</option>
+                </select>
+              </div>
+            </div>
+            <div class="layui-col-md3">
+              <button class="layui-btn" lay-submit lay-filter="notice-search-submit">查询</button>
+              <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="layui-card notice-table-card">
+      <div class="layui-card-body">
+        <table id="LAY-admin-notice-table" lay-filter="LAY-admin-notice-table"></table>
+      </div>
+    </div>
+  </div>
+
+  <script type="text/html" id="LAY-admin-notice-toolbar">
+    <div class="layui-btn-container">
+      {if admin_has_button_permission('sys.notice.add')}
+      <button class="layui-btn layui-btn-sm" lay-event="add">新增通知公告</button>
+      {/if}
+    </div>
+  </script>
+
+  <script type="text/html" id="LAY-admin-notice-bar">
+    {if admin_has_button_permission('sys.notice.edit')}
+    <a class="layui-btn layui-btn-xs" lay-event="edit">编辑</a>
+    {/if}
+    {if admin_has_button_permission('sys.notice.delete')}
+    <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
+    {/if}
+  </script>
+
+  <script type="text/html" id="LAY-admin-notice-type">
+    {{# if(d.type == 1){ }}
+    <span class="layui-badge layui-bg-blue">通知</span>
+    {{# } else { }}
+    <span class="layui-badge layui-bg-cyan">公告</span>
+    {{# } }}
+  </script>
+
+  <script type="text/html" id="LAY-admin-notice-status">
+    {{# if(d.status == 0){ }}
+    <span class="layui-badge layui-bg-green">正常</span>
+    {{# } else { }}
+    <span class="layui-badge">关闭</span>
+    {{# } }}
+  </script>
+
+  <script type="text/html" id="LAY-admin-notice-top">
+    {{# if(d.is_top == 1){ }}
+    <span class="layui-badge layui-bg-orange">置顶</span>
+    {{# } else { }}
+    <span class="layui-badge layui-bg-gray">否</span>
+    {{# } }}
+  </script>
+
+  {include file="common/foot"}
+  <script>
+  layui.config({
+    base: '/app/admin/'
+  }).use(['index', 'table', 'form', 'layer'], function () {
+    var $ = layui.$;
+    var table = layui.table;
+    var form = layui.form;
+    var layer = layui.layer;
+    var tableId = 'LAY-admin-notice-table';
+
+    table.render({
+      elem: '#' + tableId,
+      id: tableId,
+      url: '/admin/notice/page',
+      method: 'get',
+      response: {
+        statusCode: 200
+      },
+      page: true,
+      limit: 20,
+      toolbar: '#LAY-admin-notice-toolbar',
+      height: 'full-125',
+      cols: [[
+        {field: 'id', title: 'ID', width: 80, sort: true},
+        {field: 'title', title: '标题', minWidth: 220},
+        {field: 'type', title: '类型', width: 90, align: 'center', templet: '#LAY-admin-notice-type'},
+        {field: 'is_top', title: '置顶', width: 90, align: 'center', templet: '#LAY-admin-notice-top'},
+        {field: 'sort', title: '排序', width: 90, sort: true, align: 'center'},
+        {field: 'status', title: '状态', width: 90, align: 'center', templet: '#LAY-admin-notice-status'},
+        {field: 'publish_time', title: '发布时间', width: 180},
+        {field: 'expire_time', title: '过期时间', width: 180},
+        {field: 'summary', title: '摘要', minWidth: 220},
+        {field: 'create_time', title: '创建时间', width: 180},
+        {title: '操作', width: 150, fixed: 'right', align: 'center', toolbar: '#LAY-admin-notice-bar'}
+      ]]
+    });
+
+    form.on('submit(notice-search-submit)', function (data) {
+      table.reload(tableId, {
+        where: data.field,
+        page: {curr: 1}
+      });
+      return false;
+    });
+
+    table.on('toolbar(' + tableId + ')', function (obj) {
+      if (obj.event === 'add') {
+        openForm(0);
+      }
+    });
+
+    table.on('tool(' + tableId + ')', function (obj) {
+      if (obj.event === 'edit') {
+        openForm(obj.data.id);
+        return;
+      }
+
+      if (obj.event === 'del') {
+        layer.confirm('确定删除该通知公告吗？', function (index) {
+          $.post('/admin/notice/delete', {id: obj.data.id}, function (res) {
+            if (res.code !== 200) {
+              layer.msg(res.msg || '删除失败');
+              return;
+            }
+
+            layer.msg(res.msg || '删除成功');
+            table.reload(tableId);
+          }, 'json').fail(function () {
+            layer.msg('删除请求失败');
+          });
+
+          layer.close(index);
+        });
+      }
+    });
+
+    function openForm(id) {
+      var title = id > 0 ? '编辑通知公告' : '新增通知公告';
+      var url = '/admin/notice/form';
+
+      if (id > 0) {
+        url += '?id=' + id;
+      }
+
+      layer.open({
+        type: 2,
+        title: title,
+        content: url,
+        area: ['860px', '760px'],
+        maxmin: true,
+        btn: ['保存', '取消'],
+        yes: function (index, layero) {
+          var iframeWindow = window['layui-layer-iframe' + index];
+          var submit = layero.find('iframe').contents().find('#LAY-notice-submit');
+
+          iframeWindow.layui.form.on('submit(LAY-notice-submit)', function (formData) {
+            var requestUrl = id > 0 ? '/admin/notice/update?id=' + id : '/admin/notice/save';
+
+            $.post(requestUrl, formData.field, function (res) {
+              if (res.code !== 200) {
+                layer.msg(res.msg || '保存失败');
+                return;
+              }
+
+              layer.msg(res.msg || '保存成功');
+              table.reload(tableId);
+              layer.close(index);
+            }, 'json').fail(function () {
+              layer.msg('保存请求失败');
+            });
+
+            return false;
+          });
+
+          if (typeof iframeWindow.syncNoticeEditor === 'function') {
+            iframeWindow.syncNoticeEditor();
+          }
+          submit.trigger('click');
+        }
+      });
+    }
+  });
+  </script>
+</body>
+</html>

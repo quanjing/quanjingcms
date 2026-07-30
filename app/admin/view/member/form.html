@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {include file="common/head"}
+  <style>
+    .member-avatar-uploader {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .member-avatar-preview {
+      width: 120px;
+      height: 120px;
+      border: 1px solid #e2e2e2;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #fafafa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .member-avatar-preview img {
+      max-width: 100%;
+      max-height: 100%;
+      display: block;
+    }
+
+    .member-avatar-preview.has-image {
+      cursor: pointer;
+    }
+
+    .member-avatar-empty {
+      color: #999;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="layui-fluid" style="padding: 20px;">
+    <form class="layui-form" lay-filter="LAY-member-form">
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">会员编号</label>
+            <div class="layui-input-block">
+              <input type="text" name="code" autocomplete="off" placeholder="留空自动生成" class="layui-input">
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">会员昵称</label>
+            <div class="layui-input-block">
+              <input type="text" name="nickname" lay-verify="required" autocomplete="off" placeholder="请输入会员昵称" class="layui-input">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item">
+        <label class="layui-form-label">登录密码</label>
+        <div class="layui-input-block">
+          <input type="password" name="password" autocomplete="new-password" placeholder="新增时可设置初始密码，编辑时留空则不修改" class="layui-input">
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">手机号</label>
+            <div class="layui-input-block">
+              <input type="text" name="phone" autocomplete="off" placeholder="请输入手机号" class="layui-input">
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">邮箱</label>
+            <div class="layui-input-block">
+              <input type="text" name="email" autocomplete="off" placeholder="请输入邮箱" class="layui-input">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">性别</label>
+            <div class="layui-input-block">
+              <select name="sex">
+                <option value="0">未知</option>
+                <option value="1">男</option>
+                <option value="2">女</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">状态</label>
+            <div class="layui-input-block">
+              <select name="status">
+                <option value="0">正常</option>
+                <option value="1">停用</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">生日</label>
+            <div class="layui-input-block">
+              <input type="text" name="birthday" id="LAY-member-birthday" autocomplete="off" placeholder="请选择生日" class="layui-input">
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">注册来源</label>
+            <div class="layui-input-block">
+              <input type="text" name="source" autocomplete="off" placeholder="例如 web / app / wechat" class="layui-input">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item">
+        <label class="layui-form-label">微信OpenID</label>
+        <div class="layui-input-block">
+          <input type="text" name="openid_wx" autocomplete="off" placeholder="请输入微信OpenID" class="layui-input">
+        </div>
+      </div>
+
+      <div class="layui-form-item">
+        <label class="layui-form-label">头像</label>
+        <div class="layui-input-block">
+          <div class="member-avatar-uploader">
+            <div class="member-avatar-preview" id="member-avatar-preview">
+              <span class="member-avatar-empty">暂无头像</span>
+            </div>
+            <div>
+              <button type="button" class="layui-btn layui-btn-normal" id="LAY-member-avatar-upload">上传头像</button>
+              <div class="layui-word-aux" style="margin-top: 10px;">支持 jpg、jpeg、png、gif、bmp、webp，大小不超过 5MB</div>
+            </div>
+          </div>
+          <input type="hidden" name="avatar" id="LAY-member-avatar-input">
+        </div>
+      </div>
+
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">备注</label>
+        <div class="layui-input-block">
+          <textarea name="remark" placeholder="请输入备注" class="layui-textarea"></textarea>
+        </div>
+      </div>
+
+      <div class="layui-hide">
+        <button type="submit" class="layui-btn" lay-submit lay-filter="LAY-member-submit" id="LAY-member-submit">提交</button>
+      </div>
+    </form>
+  </div>
+
+  {include file="common/foot"}
+  <script>
+  layui.config({
+    base: '/app/admin/'
+  }).use(['index', 'form', 'layer', 'laydate', 'imageViewer', 'uploadflow'], function () {
+    var $ = layui.$;
+    var form = layui.form;
+    var layer = layui.layer;
+    var laydate = layui.laydate;
+    var imageViewer = layui.imageViewer;
+    var uploadflow = layui.uploadflow;
+    var memberId = Number('{$id|default=0}');
+
+    laydate.render({
+      elem: '#LAY-member-birthday',
+      type: 'date'
+    });
+
+    uploadflow.bindButton({
+      elem: '#LAY-member-avatar-upload',
+      scene: 'image',
+      acceptMime: 'image/*',
+      done: function (res) {
+        if (res.code !== 200) {
+          layer.msg(res.msg || '上传失败');
+          return;
+        }
+
+        var avatarUrl = res.data && res.data.url ? res.data.url : '';
+        $('#LAY-member-avatar-input').val(avatarUrl);
+        renderAvatar(avatarUrl);
+        layer.msg(res.msg || '上传成功');
+      },
+      fail: function () {
+        layer.msg('上传请求失败');
+      }
+    });
+
+    if (memberId > 0) {
+      $.get('/admin/member/detail', {id: memberId}, function (res) {
+        if (res.code !== 200) {
+          layer.msg(res.msg || '读取会员信息失败');
+          return;
+        }
+
+        form.val('LAY-member-form', res.data || {});
+        renderAvatar((res.data && res.data.avatar) || '');
+      }, 'json').fail(function () {
+        layer.msg('读取会员信息失败');
+      });
+    } else {
+      form.val('LAY-member-form', {
+        sex: 0,
+        status: 0,
+        source: 'web'
+      });
+    }
+
+    $('#member-avatar-preview').on('click', 'img', function () {
+      var avatarUrl = $('#LAY-member-avatar-input').val();
+
+      if (!avatarUrl) {
+        return;
+      }
+
+      imageViewer.open({
+        images: [{
+          src: avatarUrl,
+          title: $('input[name="nickname"]').val() || $('input[name="code"]').val() || 'avatar'
+        }]
+      });
+    });
+
+    function renderAvatar(url) {
+      var preview = $('#member-avatar-preview');
+
+      if (!url) {
+        preview.removeClass('has-image');
+        preview.html('<span class="member-avatar-empty">暂无头像</span>');
+        return;
+      }
+
+      preview.addClass('has-image');
+      preview.html('<img src="' + url + '" alt="avatar">');
+    }
+  });
+  </script>
+</body>
+</html>

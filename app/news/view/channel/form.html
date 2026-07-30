@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {include file="common/head"}
+  <style>
+    .news-channel-form-page {
+      padding: 20px;
+    }
+
+    .news-channel-form .layui-form-label {
+      width: 110px;
+      white-space: nowrap;
+      box-sizing: border-box;
+    }
+
+    .news-channel-form .layui-input-block {
+      margin-left: 110px;
+    }
+
+    .news-channel-cover-box {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .news-channel-cover-preview {
+      width: 140px;
+      height: 100px;
+      border: 1px solid #e2e2e2;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #fafafa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .news-channel-cover-preview img {
+      max-width: 100%;
+      max-height: 100%;
+      display: block;
+    }
+
+    .news-channel-cover-empty {
+      color: #999;
+      font-size: 12px;
+    }
+
+    .news-channel-editor-shell {
+      border: 1px solid #e6e6e6;
+      border-radius: 2px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .news-channel-editor-shell .w-e-text-container {
+      min-height: 240px;
+    }
+  </style>
+</head>
+<body>
+  <div class="layui-fluid news-channel-form-page">
+    <form class="layui-form news-channel-form" lay-filter="LAY-news-channel-form" novalidate>
+      <div class="layui-row layui-col-space12">
+<!--        <div class="layui-col-md6">-->
+<!--          <div class="layui-form-item">-->
+<!--            <label class="layui-form-label">所属站点</label>-->
+<!--            <div class="layui-input-block">-->
+<!--              <select name="site_id" id="LAY-news-channel-site"></select>-->
+<!--            </div>-->
+<!--          </div>-->
+<!--        </div>-->
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">上级栏目</label>
+            <div class="layui-input-block">
+              <select name="parent_id" id="LAY-news-channel-parent"></select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">栏目名称</label>
+            <div class="layui-input-block">
+              <input type="text" name="name" lay-verify="required" autocomplete="off" placeholder="请输入栏目名称" class="layui-input">
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">栏目类型</label>
+            <div class="layui-input-block">
+              <select name="type" lay-filter="LAY-news-channel-type">
+                <option value="1">列表栏目</option>
+                <option value="2">单页栏目</option>
+                <option value="3">外链栏目</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">栏目编码</label>
+            <div class="layui-input-block">
+              <input type="text" name="code" lay-verify="required" autocomplete="off" placeholder="如 news、product、about" class="layui-input">
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">访问别名</label>
+            <div class="layui-input-block">
+              <input type="text" name="slug" lay-verify="required" autocomplete="off" placeholder="如 news/company" class="layui-input">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item">
+        <label class="layui-form-label">访问路径</label>
+        <div class="layui-input-block">
+          <input type="text" name="path" autocomplete="off" placeholder="留空时默认使用 /访问别名" class="layui-input">
+        </div>
+      </div>
+
+      <div class="layui-form-item" id="LAY-news-channel-target-item" style="display:none;">
+        <label class="layui-form-label">外链地址</label>
+        <div class="layui-input-block">
+          <input type="text" name="target" autocomplete="off" placeholder="请输入完整链接地址" class="layui-input">
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12" id="LAY-news-channel-template-row">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">列表模板</label>
+            <div class="layui-input-block">
+              <input type="text" name="list_template" autocomplete="off" placeholder="如 list_news.html" class="layui-input">
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">详情模板</label>
+            <div class="layui-input-block">
+              <input type="text" name="detail_template" autocomplete="off" placeholder="如 detail_news.html" class="layui-input">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item">
+        <label class="layui-form-label">栏目封面</label>
+        <div class="layui-input-block">
+          <div class="news-channel-cover-box">
+            <div class="news-channel-cover-preview" id="LAY-news-channel-cover-preview">
+              <span class="news-channel-cover-empty">暂无封面</span>
+            </div>
+            <div style="flex:1;">
+              <div class="layui-input-inline" style="width: calc(100% - 140px);">
+                <input type="text" name="cover" id="LAY-news-channel-cover-input" autocomplete="off" placeholder="图片地址" class="layui-input">
+              </div>
+              <button type="button" class="layui-btn layui-btn-normal" id="LAY-news-channel-cover-upload">上传图片</button>
+              <div class="layui-word-aux" style="margin-top: 10px;">支持 jpg、jpeg、png、gif、bmp、webp，建议尺寸统一。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">栏目摘要</label>
+        <div class="layui-input-block">
+          <textarea name="summary" placeholder="请输入栏目摘要" class="layui-textarea"></textarea>
+        </div>
+      </div>
+
+      <div class="layui-form-item layui-form-text" id="LAY-news-channel-content-item" style="display:none;">
+        <label class="layui-form-label">单页内容</label>
+        <div class="layui-input-block">
+          <div class="news-channel-editor-shell">
+            <div id="LAY-news-channel-toolbar"></div>
+            <div id="LAY-news-channel-editor"></div>
+          </div>
+          <textarea name="content" id="LAY-news-channel-content" class="layui-hide"></textarea>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">SEO 标题</label>
+            <div class="layui-input-block">
+              <input type="text" name="seo_title" autocomplete="off" placeholder="请输入 SEO 标题" class="layui-input">
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">SEO 关键词</label>
+            <div class="layui-input-block">
+              <input type="text" name="seo_keywords" autocomplete="off" placeholder="请输入 SEO 关键词" class="layui-input">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">SEO 描述</label>
+        <div class="layui-input-block">
+          <textarea name="seo_description" placeholder="请输入 SEO 描述" class="layui-textarea"></textarea>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md4">
+          <div class="layui-form-item">
+            <label class="layui-form-label">状态</label>
+            <div class="layui-input-block">
+              <select name="status">
+                <option value="0">启用</option>
+                <option value="1">停用</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md4">
+          <div class="layui-form-item">
+            <label class="layui-form-label">是否显示</label>
+            <div class="layui-input-block">
+              <select name="is_show">
+                <option value="1">显示</option>
+                <option value="0">隐藏</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md4">
+          <div class="layui-form-item">
+            <label class="layui-form-label">排序</label>
+            <div class="layui-input-block">
+              <input type="number" name="sort" autocomplete="off" placeholder="请输入排序值" class="layui-input">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">备注</label>
+        <div class="layui-input-block">
+          <textarea name="remark" placeholder="请输入备注" class="layui-textarea"></textarea>
+        </div>
+      </div>
+
+      <div class="layui-hide">
+        <button type="submit" class="layui-btn" lay-submit lay-filter="LAY-news-channel-submit" id="LAY-news-channel-submit">提交</button>
+      </div>
+    </form>
+  </div>
+
+  {include file="common/foot"}
+  <script>
+  layui.config({
+    base: '/app/admin/'
+  }).use(['index', 'form', 'layer', 'wangeditor', 'uploadflow'], function () {
+    var $ = layui.$;
+    var form = layui.form;
+    var layer = layui.layer;
+    var wangeditor = layui.wangeditor;
+    var uploadflow = layui.uploadflow;
+    var channelId = Number('{$id|default=0}');
+    var parentId = Number('{$parentId|default=0}');
+    var siteOptions = {$siteOptionsJson|raw};
+    var parentOptions = {$parentOptionsJson|raw};
+    var channelEditor = null;
+
+    renderSiteOptions();
+    renderParentOptions();
+    initUploader();
+
+    if (channelId > 0) {
+      $.get('/news/channel/detail', {id: channelId}, function (res) {
+        if (res.code !== 200) {
+          layer.msg(res.msg || '读取栏目信息失败');
+          return;
+        }
+
+        var data = res.data || {};
+        form.val('LAY-news-channel-form', data);
+        renderCover(data.cover || '');
+        initEditor(data.content || '');
+        toggleTypeFields(Number(data.type || 1));
+      }, 'json').fail(function () {
+        layer.msg('读取栏目信息失败');
+      });
+    } else {
+      form.val('LAY-news-channel-form', {
+        site_id: siteOptions.length ? Number(siteOptions[0].id || 0) : 0,
+        parent_id: parentId,
+        type: 1,
+        status: 0,
+        is_show: 1,
+        sort: 0
+      });
+      initEditor('');
+      toggleTypeFields(1);
+    }
+
+    form.on('select(LAY-news-channel-type)', function (data) {
+      toggleTypeFields(Number(data.value || 1));
+    });
+
+    $('#LAY-news-channel-cover-input').on('input', function () {
+      renderCover($(this).val());
+    });
+
+    function renderSiteOptions() {
+      var html = ['<option value="0">默认站点</option>'];
+      layui.each(siteOptions || [], function (_, item) {
+        html.push('<option value="' + Number(item.id || 0) + '">' + escapeHtml(item.site_name || '-') + '</option>');
+      });
+      $('#LAY-news-channel-site').html(html.join(''));
+      form.render('select');
+    }
+
+    function renderParentOptions() {
+      var html = [];
+      layui.each(parentOptions || [], function (_, item) {
+        html.push('<option value="' + Number(item.id || 0) + '">' + escapeHtml(item.name || '') + '</option>');
+      });
+      $('#LAY-news-channel-parent').html(html.join(''));
+      form.render('select');
+    }
+
+    function initUploader() {
+      uploadflow.bindButton({
+        elem: '#LAY-news-channel-cover-upload',
+        scene: 'image',
+        acceptMime: 'image/*',
+        done: function (res) {
+          if (res.code !== 200) {
+            layer.msg(res.msg || '上传失败');
+            return;
+          }
+
+          var url = res.data && res.data.url ? res.data.url : '';
+          $('#LAY-news-channel-cover-input').val(url);
+          renderCover(url);
+          layer.msg(res.msg || '上传成功');
+        },
+        fail: function () {
+          layer.msg('上传请求失败');
+        }
+      });
+    }
+
+    function initEditor(html) {
+      if (channelEditor && typeof channelEditor.destroy === 'function') {
+        channelEditor.destroy();
+      }
+
+      wangeditor.create({
+        editorSelector: '#LAY-news-channel-editor',
+        toolbarSelector: '#LAY-news-channel-toolbar',
+        hiddenElem: '#LAY-news-channel-content',
+        html: html || '',
+        placeholder: '请输入单页栏目内容',
+        uploadUrl: '/admin/upload/image',
+        videoUploadUrl: '/admin/upload/video',
+        onReady: function (instance) {
+          channelEditor = instance;
+        },
+        onError: function () {
+          channelEditor = null;
+        }
+      });
+    }
+
+    function toggleTypeFields(type) {
+      $('#LAY-news-channel-target-item').toggle(type === 3);
+      $('#LAY-news-channel-content-item').toggle(type === 2);
+      $('#LAY-news-channel-template-row').toggle(type !== 3);
+    }
+
+    function renderCover(url) {
+      var preview = $('#LAY-news-channel-cover-preview');
+      if (!url) {
+        preview.html('<span class="news-channel-cover-empty">暂无封面</span>');
+        return;
+      }
+
+      preview.html('<img src="' + escapeAttr(url) + '" alt="cover">');
+    }
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(value) {
+      return escapeHtml(value);
+    }
+
+    window.syncNewsChannelEditor = function () {
+      if (channelEditor && typeof channelEditor.sync === 'function') {
+        channelEditor.sync();
+      }
+    };
+  });
+  </script>
+</body>
+</html>

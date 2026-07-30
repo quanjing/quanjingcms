@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {include file="common/head"}
+  <link href="/app/admin/adminui/src/css/login.css" rel="stylesheet">
+  <style>
+    .index-auth-brand {
+      display: block;
+      width: auto;
+      height: 54px;
+      margin: 0 auto 18px;
+      object-fit: contain;
+    }
+
+    .index-auth-footer-copy {
+      margin-top: 6px;
+      font-size: 12px;
+      color: rgba(0, 0, 0, 0.45);
+      line-height: 1.7;
+    }
+  </style>
+</head>
+<body>
+  <div class="layadmin-user-login layadmin-user-display-show" id="LAY-user-login" style="display: none;">
+    <div class="layadmin-user-login-main">
+      <div class="layadmin-user-login-box layadmin-user-login-header">
+        <img class="index-auth-brand" src="/static/news/system-logo.png" alt="{$siteName|default='全景CMS'}">
+        <h2>重置密码</h2>
+      </div>
+      <div class="layadmin-user-login-box layadmin-user-login-body layui-form">
+        <div class="layui-form-item">
+          <label class="layadmin-user-login-icon layui-icon layui-icon-cellphone" for="LAY-user-login-phone"></label>
+          <input type="text" name="phone" id="LAY-user-login-phone" lay-verify="required" placeholder="手机号" class="layui-input">
+        </div>
+        <div class="layui-form-item">
+          <label class="layadmin-user-login-icon layui-icon layui-icon-password" for="LAY-user-login-password"></label>
+          <input type="password" name="password" id="LAY-user-login-password" lay-verify="required" placeholder="新密码" class="layui-input">
+        </div>
+        <div class="layui-form-item">
+          <label class="layadmin-user-login-icon layui-icon layui-icon-password" for="LAY-user-login-repass"></label>
+          <input type="password" name="repass" id="LAY-user-login-repass" lay-verify="required" placeholder="确认新密码" class="layui-input">
+        </div>
+        <div class="layui-form-item">
+          <div class="layui-row">
+            <div class="layui-col-xs7">
+              <label class="layadmin-user-login-icon layui-icon layui-icon-vercode" for="LAY-user-login-vercode"></label>
+              <input type="text" name="vercode" id="LAY-user-login-vercode" lay-verify="required" placeholder="图形验证码" class="layui-input">
+            </div>
+            <div class="layui-col-xs5">
+              <div style="margin-left: 10px;">
+                <img src="/index/login/captcha" alt="captcha" class="layadmin-user-login-codeimg" id="LAY-user-get-vercode" style="cursor: pointer;">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="layui-form-item">
+          <div class="layui-row">
+            <div class="layui-col-xs7">
+              <label class="layadmin-user-login-icon layui-icon layui-icon-auz" for="LAY-user-login-sms-code"></label>
+              <input type="text" name="sms_code" id="LAY-user-login-sms-code" lay-verify="required" placeholder="短信验证码" class="layui-input">
+            </div>
+            <div class="layui-col-xs5">
+              <div style="margin-left: 10px;">
+                <button type="button" class="layui-btn layui-btn-primary layui-btn-fluid" id="LAY-user-send-sms-code">发送短信</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="layui-form-item">
+          <button class="layui-btn layui-btn-fluid" lay-submit lay-filter="LAY-user-forget-submit">重置密码</button>
+        </div>
+        <div class="layui-trans layui-form-item layadmin-user-login-other">
+          <a href="/index/login/index" class="layadmin-user-jump-change layadmin-link">返回登录</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="layui-trans layadmin-user-login-footer">
+      <p class="index-auth-footer-copy">
+        <span>{$footerInfo.copyright|default='Copyright © 2026 quanjingcms.com Inc. All Rights Reserved 全景科技 版权所有'}</span>
+        {if !empty($footerInfo.record_no)}
+        <span>{$footerInfo.record_no|raw}</span>
+        {/if}
+        {if !empty($footerInfo.police_record_no)}
+        <span>{$footerInfo.police_record_no|raw}</span>
+        {/if}
+      </p>
+    </div>
+  </div>
+
+  {include file="common/foot"}
+  <script>
+  layui.use(['form', 'layer'], function(){
+    var $ = layui.$;
+    var form = layui.form;
+    var layer = layui.layer;
+    var captchaElem = $('#LAY-user-get-vercode');
+    var smsBtnElem = $('#LAY-user-send-sms-code');
+
+    form.render();
+
+    function refreshCaptcha() {
+      captchaElem.attr('src', '/index/login/captcha?_t=' + Date.now());
+    }
+
+    captchaElem.on('click', refreshCaptcha);
+
+    smsBtnElem.on('click', function () {
+      var phone = String($('#LAY-user-login-phone').val() || '').trim();
+      var vercode = String($('#LAY-user-login-vercode').val() || '').trim();
+
+      if (!phone) {
+        layer.msg('请输入手机号');
+        return;
+      }
+
+      if (!vercode) {
+        layer.msg('请输入图形验证码');
+        return;
+      }
+
+      $.post('/index/login/sendResetSmsCode', {
+        phone: phone,
+        vercode: vercode
+      }, function (res) {
+        if (res.code !== 200) {
+          layer.msg(res.msg || '短信发送失败');
+          refreshCaptcha();
+          return;
+        }
+
+        layer.msg(res.msg || '短信验证码已发送', {icon: 1});
+      }, 'json').fail(function () {
+        layer.msg('短信发送请求失败');
+        refreshCaptcha();
+      });
+    });
+
+    form.on('submit(LAY-user-forget-submit)', function(obj){
+      var field = obj.field;
+
+      if (field.password !== field.repass) {
+        return layer.msg('两次密码输入不一致');
+      }
+
+      $.post('/index/login/resetPassword', field, function (res) {
+        if (res.code !== 200) {
+          layer.msg(res.msg || '重置失败');
+          $('#LAY-user-login-vercode').val('');
+          refreshCaptcha();
+          return;
+        }
+
+        layer.msg(res.msg || '密码重置成功', {
+          offset: '15px',
+          icon: 1,
+          time: 1000
+        }, function(){
+          location.href = (res.data && res.data.redirect) || '/index/login/index';
+        });
+      }, 'json').fail(function () {
+        layer.msg('重置请求失败');
+        refreshCaptcha();
+      });
+
+      return false;
+    });
+  });
+  </script>
+</body>
+</html>

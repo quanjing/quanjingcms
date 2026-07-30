@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {include file="common/head"}
+  <script>
+  if (window.top !== window.self) {
+    window.top.location.href = window.location.href;
+  }
+  </script>
+  <link href="/app/admin/adminui/src/css/login.css" rel="stylesheet">
+</head>
+<body>
+  <div class="layadmin-user-login layadmin-user-display-show" id="LAY-user-login" style="display: none;">
+    <div class="layadmin-user-login-main">
+      <div class="layadmin-user-login-box layadmin-user-login-header">
+        <h2>{$siteName|default='全景CMS'} 后台管理</h2>
+        <p></p>
+      </div>
+      <form class="layadmin-user-login-box layadmin-user-login-body layui-form">
+        <div class="layui-form-item">
+          <label class="layadmin-user-login-icon layui-icon layui-icon-username" for="LAY-user-login-username"></label>
+          <input type="text" name="username" id="LAY-user-login-username" lay-verify="required" placeholder="用户名" class="layui-input">
+        </div>
+        <div class="layui-form-item">
+          <label class="layadmin-user-login-icon layui-icon layui-icon-password" for="LAY-user-login-password"></label>
+          <input type="password" name="password" id="LAY-user-login-password" lay-verify="required" placeholder="密码" class="layui-input">
+        </div>
+        <div class="layui-form-item">
+          <div class="layui-row">
+            <div class="layui-col-xs7">
+              <label class="layadmin-user-login-icon layui-icon layui-icon-vercode" for="LAY-user-login-vercode"></label>
+              <input type="text" name="vercode" id="LAY-user-login-vercode" lay-verify="required" placeholder="图形验证码" class="layui-input">
+            </div>
+            <div class="layui-col-xs5">
+              <div style="margin-left: 10px;">
+                <img src="/admin/login/captcha" alt="captcha" class="layadmin-user-login-codeimg" id="LAY-user-get-vercode" style="cursor: pointer;">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="layui-form-item">
+          <button class="layui-btn layui-btn-fluid" lay-submit lay-filter="LAY-user-login-submit">登录</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="layui-trans layadmin-user-login-footer">
+      <p>
+        <span>{$footerInfo.copyright|default='Copyright © 2026 quanjingcms.com Inc. All Rights Reserved 全景科技 版权所有'}</span>
+        {if !empty($footerInfo.record_no)}
+        <span>{$footerInfo.record_no|raw}</span>
+        {/if}
+        {if !empty($footerInfo.police_record_no)}
+        <span>{$footerInfo.police_record_no|raw}</span>
+        {/if}
+      </p>
+    </div>
+  </div>
+
+  {include file="common/foot"}
+  <script>
+  layui.config({
+    base: '/app/admin/'
+  }).use(['form', 'layer'], function(){
+    var $ = layui.$;
+    var form = layui.form;
+    var layer = layui.layer;
+    var captchaElem = $('#LAY-user-get-vercode');
+    var loginRedirect = new URLSearchParams(window.location.search).get('redirect') || '/admin/index/index';
+
+    form.render();
+
+    function refreshCaptcha() {
+      captchaElem.attr('src', '/admin/login/captcha?_t=' + Date.now());
+    }
+
+    captchaElem.on('click', refreshCaptcha);
+
+    form.on('submit(LAY-user-login-submit)', function(obj){
+      $.post('/admin/login/submit?redirect=' + encodeURIComponent(loginRedirect), obj.field, function(res) {
+        if (res.code !== 200) {
+          refreshCaptcha();
+          $('#LAY-user-login-vercode').val('');
+          layer.msg(res.msg || '登录失败');
+          return;
+        }
+
+        layer.msg(res.msg || '登录成功', {
+          offset: '15px',
+          icon: 1,
+          time: 800
+        }, function() {
+          window.top.location.href = res.data && res.data.redirect ? res.data.redirect : loginRedirect;
+        });
+      }, 'json').fail(function() {
+        refreshCaptcha();
+        layer.msg('登录请求失败');
+      });
+
+      return false;
+    });
+  });
+  </script>
+</body>
+</html>

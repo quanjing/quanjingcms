@@ -1,0 +1,73 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>layuiAdmin 缃戠珯鐢ㄦ埛 iframe 妗?/title>
+  <meta name="renderer" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/static/layui/css/layui.css" media="all">
+</head>
+<body>
+
+  <div class="layui-form" lay-filter="layuiadmin-form-useradmin" id="layuiadmin-form-useradmin" style="padding: 20px 0 0 0;">
+    <div class="layui-form-item">
+      <label class="layui-form-label">鐢ㄦ埛鍚?/label>
+      <div class="layui-input-inline">
+        <input type="text" name="username" lay-verify="required" placeholder="璇疯緭鍏ョ敤鎴峰悕" autocomplete="off" class="layui-input">
+      </div>
+    </div>
+    <div class="layui-form-item">
+      <label class="layui-form-label">鎵嬫満鍙风爜</label>
+      <div class="layui-input-inline">
+        <input type="text" name="phone" lay-verify="phone" placeholder="璇疯緭鍏ュ彿鐮? autocomplete="off" class="layui-input">
+      </div>
+    </div>
+    <div class="layui-form-item">
+      <label class="layui-form-label">閭</label>
+      <div class="layui-input-inline">
+        <input type="text" name="email" lay-verify="email" placeholder="璇疯緭鍏ラ偖绠? autocomplete="off" class="layui-input">
+      </div>
+    </div>
+    <div class="layui-form-item">
+      <label class="layui-form-label">澶村儚</label>
+      <div class="layui-input-inline">
+        <input type="text" name="avatar" lay-verify="required" placeholder="璇蜂笂浼犲浘鐗? autocomplete="off" class="layui-input" >
+      </div>
+      <button style="float: left;" type="button" class="layui-btn" id="layuiadmin-upload-useradmin">涓婁紶鍥剧墖</button> 
+    </div>
+    <div class="layui-form-item" lay-filter="sex">
+      <label class="layui-form-label">閫夋嫨鎬у埆</label>
+      <div class="layui-input-block">
+        <input type="radio" name="sex" value="鐢? title="鐢? checked>
+        <input type="radio" name="sex" value="濂? title="濂?>
+      </div>
+    </div>
+    <div class="layui-form-item layui-hide">
+      <input type="button" lay-submit lay-filter="LAY-user-front-submit" id="LAY-user-front-submit" value="纭">
+    </div>
+  </div>
+
+  <script src="/static/layui/layui.js"></script>
+  <script>
+  layui.config({
+    base: '/app/admin/' // 闈欐€佽祫婧愭墍鍦ㄨ矾寰?
+  }).use(['index', 'form', 'uploadflow'], function(){
+    var $ = layui.$;
+    var form = layui.form;
+    var uploadflow = layui.uploadflow;
+
+    uploadflow.bindButton({
+      elem: '#layuiadmin-upload-useradmin',
+      scene: 'image',
+      acceptMime: 'image/*',
+      done: function(res){
+        var src = res.data && res.data.url ? res.data.url : '';
+        $(this.item).prev("div").children("input").val(src);
+      }
+    });
+  });
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {include file="common/head"}
+  <style>
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(circle at top right, rgba(27, 113, 255, 0.12), transparent 28%),
+        linear-gradient(140deg, #f5f8fc 0%, #eef3fb 45%, #f9fbfe 100%);
+      color: #17324d;
+    }
+
+    .message-page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 30px 18px 40px;
+    }
+
+    .message-page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .message-page-head h1 {
+      margin: 0;
+      font-size: 30px;
+      color: #10233b;
+    }
+
+    .message-page-head p {
+      margin: 8px 0 0;
+      color: #617791;
+    }
+
+    .message-page-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .message-panel {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(16, 35, 59, 0.08);
+      border-radius: 24px;
+      box-shadow: 0 22px 60px rgba(23, 50, 77, 0.08);
+      backdrop-filter: blur(8px);
+      padding: 28px;
+    }
+
+    .message-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .message-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .message-filter .layui-btn {
+      border-radius: 999px;
+    }
+
+    .message-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .message-summary {
+      color: #6b8099;
+      font-size: 13px;
+    }
+
+    .message-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .message-item {
+      padding: 20px 22px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #fbfdff 0%, #f4f8ff 100%);
+      border: 1px solid #dfe9f7;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .message-item:hover {
+      transform: translateY(-2px);
+      border-color: #bfd7f5;
+      box-shadow: 0 16px 30px rgba(23, 50, 77, 0.08);
+    }
+
+    .message-item.is-unread {
+      border-color: #b8d0f3;
+      background: linear-gradient(180deg, #ffffff 0%, #eef5ff 100%);
+    }
+
+    .message-item-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .message-item-title {
+      margin: 0;
+      font-size: 18px;
+      color: #10233b;
+    }
+
+    .message-item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 10px;
+      color: #7387a0;
+      font-size: 13px;
+    }
+
+    .message-item-summary {
+      color: #4b6480;
+      line-height: 1.8;
+    }
+
+    .message-empty {
+      padding: 36px 20px;
+      border-radius: 20px;
+      border: 1px dashed #d7e4f5;
+      background: #f8fbff;
+      text-align: center;
+      color: #7a8da3;
+    }
+
+    .message-load-more {
+      margin-top: 18px;
+      text-align: center;
+    }
+
+    .message-detail {
+      padding: 24px 26px 10px;
+      color: #17324d;
+    }
+
+    .message-detail h3 {
+      margin: 0 0 12px;
+      font-size: 24px;
+      color: #10233b;
+    }
+
+    .message-detail-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      margin-bottom: 16px;
+      color: #6f849d;
+      font-size: 13px;
+    }
+
+    .message-detail-summary {
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: #f4f8ff;
+      color: #48627c;
+      line-height: 1.8;
+    }
+
+    .message-detail-content {
+      line-height: 1.9;
+      color: #183451;
+      word-break: break-word;
+    }
+
+    @media (max-width: 900px) {
+      .message-page-head {
+        flex-direction: column;
+      }
+
+      .message-item-head {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="message-page">
+    <div class="message-page-head">
+      <div>
+        <h1>站内消息</h1>
+        <p>查看系统发送给当前会员的站内消息，打开详情后会自动标记为已读。</p>
+      </div>
+      <div class="message-page-actions">
+        <a href="/index/member/index" class="layui-btn layui-btn-primary">会员中心</a>
+        <a href="/" class="layui-btn layui-btn-normal">返回首页</a>
+      </div>
+    </div>
+
+    <div class="message-panel">
+      <div class="message-toolbar">
+        <div class="message-filter">
+          <button type="button" class="layui-btn layui-btn-sm" data-read-filter="">全部消息</button>
+          <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" data-read-filter="0">未读消息</button>
+          <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" data-read-filter="1">已读消息</button>
+        </div>
+        <div class="message-toolbar-right">
+          <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" id="message-read-all-btn">全部已读</button>
+          <div class="message-summary" id="message-summary">未读 0 条</div>
+        </div>
+      </div>
+      <div class="message-list" id="message-list"></div>
+      <div class="message-load-more" id="message-load-more" style="display:none;">
+        <button type="button" class="layui-btn layui-btn-primary" id="message-more-btn">加载更多</button>
+      </div>
+    </div>
+  </div>
+
+  {include file="common/foot"}
+  <script>
+  layui.use(['layer'], function () {
+    var $ = layui.$;
+    var layer = layui.layer;
+    var messageState = {
+      page: 1,
+      limit: 10,
+      readStatus: '',
+      loading: false,
+      hasMore: false,
+      list: []
+    };
+
+    loadMessageUnreadCount();
+    loadMessageList(true);
+
+    $('.message-filter').on('click', '.layui-btn', function () {
+      $('.message-filter .layui-btn')
+        .removeClass('layui-btn')
+        .addClass('layui-btn layui-btn-primary layui-btn-sm');
+
+      $(this)
+        .removeClass('layui-btn-primary')
+        .addClass('layui-btn layui-btn-sm');
+
+      messageState.readStatus = String($(this).data('read-filter') || '');
+      loadMessageList(true);
+    });
+
+    $('#message-more-btn').on('click', function () {
+      if (!messageState.loading && messageState.hasMore) {
+        messageState.page += 1;
+        loadMessageList(false);
+      }
+    });
+
+    $('#message-read-all-btn').on('click', function () {
+      markAllRead();
+    });
+
+    $('#message-list').on('click', '.message-item', function () {
+      var id = Number($(this).data('id') || 0);
+      if (id > 0) {
+        openMessageDetail(id);
+      }
+    });
+
+    function loadMessageUnreadCount() {
+      $.get('/index/message/unreadCount', function (res) {
+        if (res.code !== 200) {
+          handleUnauthorized(res);
+          return;
+        }
+
+        var count = Number((res.data && res.data.count) || 0);
+        $('#message-summary').text('未读 ' + count + ' 条');
+      }, 'json');
+    }
+
+    function loadMessageList(reset) {
+      if (messageState.loading) {
+        return;
+      }
+
+      if (reset) {
+        messageState.page = 1;
+        messageState.list = [];
+      }
+
+      messageState.loading = true;
+      $.get('/index/message/page', {
+        page: messageState.page,
+        limit: messageState.limit,
+        read_status: messageState.readStatus
+      }, function (res) {
+        messageState.loading = false;
+
+        if (res.code !== 200) {
+          handleUnauthorized(res);
+          layer.msg(res.msg || '读取站内消息失败');
+          return;
+        }
+
+        var payload = res.data || {};
+        var list = Array.isArray(payload.list) ? payload.list : [];
+
+        if (reset) {
+          messageState.list = list;
+        } else {
+          messageState.list = messageState.list.concat(list);
+        }
+
+        messageState.hasMore = Number(payload.has_more || 0) === 1;
+        renderMessageList();
+      }, 'json').fail(function () {
+        messageState.loading = false;
+        layer.msg('读取站内消息失败');
+      });
+    }
+
+    function renderMessageList() {
+      var list = messageState.list || [];
+      if (!list.length) {
+        $('#message-list').html('<div class="message-empty">暂无站内消息</div>');
+        $('#message-load-more').hide();
+        return;
+      }
+
+      var html = list.map(function (item) {
+        var unread = Number(item.read_status || 0) !== 1;
+        var classes = unread ? 'message-item is-unread' : 'message-item';
+        var statusHtml = unread
+          ? '<span class="layui-badge layui-bg-orange">未读</span>'
+          : '<span class="layui-badge layui-bg-green">已读</span>';
+
+        return ''
+          + '<div class="' + classes + '" data-id="' + Number(item.id || 0) + '">'
+          + '  <div class="message-item-head">'
+          + '    <h4 class="message-item-title">' + escapeHtml(item.title || '站内消息') + '</h4>'
+          + '    ' + statusHtml
+          + '  </div>'
+          + '  <div class="message-item-meta">'
+          + '    <span>业务类型：' + escapeHtml(item.biz_type || 'system') + '</span>'
+          + '    <span>发送时间：' + escapeHtml(item.send_time || item.create_time || '-') + '</span>'
+          + '  </div>'
+          + '  <div class="message-item-summary">' + escapeHtml(item.summary || '暂无摘要') + '</div>'
+          + '</div>';
+      }).join('');
+
+      $('#message-list').html(html);
+      $('#message-load-more').toggle(messageState.hasMore);
+    }
+
+    function openMessageDetail(id) {
+      $.get('/index/message/detail', {id: id}, function (res) {
+        if (res.code !== 200) {
+          handleUnauthorized(res);
+          layer.msg(res.msg || '读取消息详情失败');
+          return;
+        }
+
+        var data = res.data || {};
+        layer.open({
+          type: 1,
+          title: false,
+          area: ['760px', '620px'],
+          shadeClose: true,
+          content: renderMessageDetailHtml(data),
+          success: function () {
+            if (Number(data.read_status || 0) !== 1) {
+              $.post('/index/message/read', {id: id}, function () {
+                loadMessageUnreadCount();
+                loadMessageList(true);
+              }, 'json');
+            }
+          }
+        });
+      }, 'json').fail(function () {
+        layer.msg('读取消息详情失败');
+      });
+    }
+
+    function markAllRead() {
+      $.post('/index/message/readAll', {}, function (res) {
+        if (res.code !== 200) {
+          handleUnauthorized(res);
+          layer.msg(res.msg || '全部已读失败');
+          return;
+        }
+
+        layer.msg(res.msg || '操作成功', {icon: 1});
+        loadMessageUnreadCount();
+        loadMessageList(true);
+      }, 'json').fail(function () {
+        layer.msg('全部已读请求失败');
+      });
+    }
+
+    function renderMessageDetailHtml(data) {
+      return ''
+        + '<div class="message-detail">'
+        + '  <h3>' + escapeHtml(data.title || '站内消息') + '</h3>'
+        + '  <div class="message-detail-meta">'
+        + '    <span>业务类型：' + escapeHtml(data.biz_type || 'system') + '</span>'
+        + '    <span>发送时间：' + escapeHtml(data.send_time || data.create_time || '-') + '</span>'
+        + '    <span>阅读状态：' + (Number(data.read_status || 0) === 1 ? '已读' : '未读') + '</span>'
+        + '  </div>'
+        + '  <div class="message-detail-summary">' + escapeHtml(data.summary || '暂无摘要') + '</div>'
+        + '  <div class="message-detail-content">' + formatMessageContent(data.content || '') + '</div>'
+        + '</div>';
+    }
+
+    function formatMessageContent(content) {
+      return escapeHtml(content).replace(/\r\n|\r|\n/g, '<br>');
+    }
+
+    function handleUnauthorized(res) {
+      if (res.code === 401 && res.data && res.data.redirect) {
+        setTimeout(function () {
+          location.href = res.data.redirect;
+        }, 600);
+      }
+    }
+
+    function escapeHtml(text) {
+      return String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  });
+  </script>
+</body>
+</html>

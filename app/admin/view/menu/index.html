@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {include file="common/head"}
+  <style>
+    .menu-table-card {
+      height: calc(100vh - 105px);
+    }
+
+    .menu-table-card .layui-card-body {
+      height: 100%;
+      box-sizing: border-box;
+    }
+
+    .menu-icon-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .menu-icon-cell i {
+      color: #16baaa;
+      font-size: 16px;
+      flex: 0 0 auto;
+    }
+
+    .menu-icon-cell span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .layui-table-tree-iconCustom i {
+      /*font-family: layui-icon !important;*/
+      /*font-size: 16px;*/
+      /*font-style: normal;*/
+      /*-webkit-font-smoothing: antialiased;*/
+      /*-moz-osx-font-smoothing: grayscale;*/
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="layui-fluid">
+    <div class="layui-card">
+      <div class="layui-card-body">
+        <form class="layui-form layui-form-pane" lay-filter="menu-search-form">
+          <div class="layui-row layui-col-space12">
+            <div class="layui-col-md3">
+              <label class="layui-form-label">关键字</label>
+              <div class="layui-input-block">
+                <input type="text" name="keyword" placeholder="菜单名称 / 权限标识 / 路由路径" autocomplete="off" class="layui-input">
+              </div>
+            </div>
+            <div class="layui-col-md3">
+              <label class="layui-form-label">状态</label>
+              <div class="layui-input-block">
+                <select name="status">
+                  <option value="">全部</option>
+                  <option value="0">正常</option>
+                  <option value="1">停用</option>
+                </select>
+              </div>
+            </div>
+            <div class="layui-col-md4">
+              <button class="layui-btn" lay-submit lay-filter="menu-search-submit">查询</button>
+              <button type="reset" class="layui-btn layui-btn-primary" id="LAY-menu-reset">重置</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="layui-card menu-table-card">
+      <div class="layui-card-body">
+        <table id="LAY-admin-menu-table" lay-filter="LAY-admin-menu-table"></table>
+      </div>
+    </div>
+  </div>
+
+  <script type="text/html" id="LAY-admin-menu-toolbar">
+    <div class="layui-btn-container">
+      {if admin_has_button_permission('sys.menu.add')}
+      <button class="layui-btn layui-btn-sm" lay-event="add">新增菜单</button>
+      {/if}
+      <button class="layui-btn layui-btn-sm layui-btn-primary" lay-event="expand">展开全部</button>
+      <button class="layui-btn layui-btn-sm layui-btn-primary" lay-event="fold">折叠全部</button>
+    </div>
+  </script>
+
+  <script type="text/html" id="LAY-admin-menu-bar">
+    {if admin_has_button_permission('sys.menu.add')}
+    {{# if(d.type != 3){ }}
+    <a class="layui-btn layui-btn-normal layui-btn-xs" lay-event="addChild">{{ d.type == 2 ? '新增按钮' : '新增下级' }}</a>
+    {{# } }}
+    {/if}
+    {if admin_has_button_permission('sys.menu.edit')}
+    <a class="layui-btn layui-btn-xs" lay-event="edit">编辑</a>
+    {/if}
+    {if admin_has_button_permission('sys.menu.delete')}
+    <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
+    {/if}
+  </script>
+
+  <script type="text/html" id="LAY-admin-menu-type">
+    {{# if(d.type == 1){ }}
+    <span class="layui-badge layui-bg-cyan">目录</span>
+    {{# } else if(d.type == 2) { }}
+    <span class="layui-badge layui-bg-blue">菜单</span>
+    {{# } else { }}
+    <span class="layui-badge layui-bg-orange">按钮</span>
+    {{# } }}
+  </script>
+
+  <script type="text/html" id="LAY-admin-menu-status">
+    {{# if(d.status == 0){ }}
+    <span class="layui-badge layui-bg-green">正常</span>
+    {{# } else { }}
+    <span class="layui-badge">停用</span>
+    {{# } }}
+  </script>
+
+  <script type="text/html" id="LAY-admin-menu-visible">
+    {{# if(d.visible == 1){ }}
+    <span class="layui-badge layui-bg-green">是</span>
+    {{# } else { }}
+    <span class="layui-badge-rim">否</span>
+    {{# } }}
+  </script>
+
+  <script type="text/html" id="LAY-admin-menu-keep-alive">
+    {{# if(d.keep_alive == 1){ }}
+    <span class="layui-badge layui-bg-green">是</span>
+    {{# } else { }}
+    <span class="layui-badge-rim">否</span>
+    {{# } }}
+  </script>
+
+  <script type="text/html" id="LAY-admin-menu-always-show">
+    {{# if(d.always_show == 1){ }}
+    <span class="layui-badge layui-bg-green">是</span>
+    {{# } else { }}
+    <span class="layui-badge-rim">否</span>
+    {{# } }}
+  </script>
+
+  <script type="text/html" id="LAY-admin-menu-icon">
+    {{# if(d.icon && d.icon !== '#'){ }}
+    <div class="menu-icon-cell">
+      <i class="layui-icon {{ d.icon }}"></i>
+      <span>{{ d.icon }}</span>
+    </div>
+    {{# } else { }}
+    <span style="color: #999;">-</span>
+    {{# } }}
+  </script>
+
+  {include file="common/foot"}
+  <script>
+  layui.config({
+    base: '/app/admin/'
+  }).use(['index', 'table', 'form', 'layer'], function () {
+    var $ = layui.$;
+    var form = layui.form;
+    var layer = layui.layer;
+    var treeTable = layui.treeTable;
+    var tableId = 'LAY-admin-menu-table';
+    var currentWhere = {};
+
+    var inst = renderTable();
+
+    form.on('submit(menu-search-submit)', function (data) {
+      currentWhere = $.extend({}, data.field);
+      reloadTable();
+      return false;
+    });
+
+    $('#LAY-menu-reset').on('click', function () {
+      setTimeout(function () {
+        currentWhere = {};
+        reloadTable();
+      }, 0);
+    });
+
+    treeTable.on('toolbar(' + tableId + ')', function (obj) {
+      if (obj.event === 'add') {
+        openForm({
+          id: 0,
+          parentId: 0,
+          parentIndex: null,
+          triggerObj: null
+        });
+        return;
+      }
+
+      if (obj.event === 'expand') {
+        treeTable.expandAll(tableId, true);
+        return;
+      }
+
+      if (obj.event === 'fold') {
+        treeTable.expandAll(tableId, false);
+      }
+    });
+
+    treeTable.on('tool(' + tableId + ')', function (obj) {
+      if (obj.event === 'addChild') {
+        openForm({
+          id: 0,
+          parentId: obj.data.id,
+          parentIndex: obj.data.LAY_DATA_INDEX,
+          triggerObj: obj
+        });
+        return;
+      }
+
+      if (obj.event === 'edit') {
+        openForm({
+          id: obj.data.id,
+          parentId: obj.data.parent_id,
+          parentIndex: obj.data.LAY_DATA_INDEX,
+          triggerObj: obj
+        });
+        return;
+      }
+
+      if (obj.event === 'del') {
+        layer.confirm('确定删除该菜单吗？', function (index) {
+          $.post('/admin/menu/delete', {id: obj.data.id}, function (res) {
+            if (res.code !== 200) {
+              layer.msg(res.msg || '删除失败');
+              return;
+            }
+
+            layer.msg(res.msg || '删除成功');
+            handleDelete(obj, res.data || {});
+          }, 'json').fail(function () {
+            layer.msg('删除请求失败');
+          });
+
+          layer.close(index);
+        });
+      }
+    });
+
+    function renderTable() {
+      return treeTable.render({
+        elem: '#LAY-admin-menu-table',
+        id: tableId,
+        url: '/admin/menu/page',
+        method: 'get',
+        where: currentWhere,
+        response: {
+          statusCode: 200
+        },
+        tree: {},
+        height: 'full-125',
+        toolbar: '#LAY-admin-menu-toolbar',
+        cols: [[
+          {field: 'id', title: 'ID', width: 80, fixed: 'left'},
+          {field: 'name', title: '菜单名称', minWidth: 220, fixed: 'left'},
+          {field: 'permission', title: '权限标识', minWidth: 180},
+          {field: 'type', title: '类型', width: 90, align: 'center', templet: '#LAY-admin-menu-type'},
+          {field: 'sort', title: '排序', width: 90, align: 'center'},
+          {field: 'path', title: '路由路径', minWidth: 180},
+          {field: 'icon', title: '图标', minWidth: 180, templet: '#LAY-admin-menu-icon'},
+          {field: 'status', title: '状态', width: 90, align: 'center', templet: '#LAY-admin-menu-status'},
+          {field: 'visible', title: '显示', width: 80, align: 'center', templet: '#LAY-admin-menu-visible'},
+          {field: 'keep_alive', title: '缓存', width: 80, align: 'center', templet: '#LAY-admin-menu-keep-alive'},
+          {field: 'always_show', title: '常显', width: 80, align: 'center', templet: '#LAY-admin-menu-always-show'},
+          {field: 'create_time', title: '创建时间', width: 180},
+          {title: '操作', width: 240, fixed: 'right', align: 'center', toolbar: '#LAY-admin-menu-bar'}
+        ]]
+      });
+    }
+
+    function reloadTable() {
+      inst.reload({
+        where: currentWhere
+      });
+    }
+
+    function hasActiveFilters() {
+      return trimValue(currentWhere.keyword) !== '' || trimValue(currentWhere.status) !== '';
+    }
+
+    function normalizeNode(item) {
+      var node = $.extend(true, {}, item || {});
+
+      if (!Array.isArray(node.children)) {
+        node.children = [];
+      }
+
+      node.isParent = node.children.length > 0;
+
+      return node;
+    }
+
+    function handleCreate(item, options) {
+      if (!item || hasActiveFilters()) {
+        reloadTable();
+        return;
+      }
+
+      var node = normalizeNode(item);
+      var addOptions = {
+        index: -1,
+        data: node
+      };
+
+      if (options.parentIndex !== null && options.parentIndex !== undefined) {
+        addOptions.parentIndex = options.parentIndex;
+
+        if (options.triggerObj && typeof options.triggerObj.update === 'function') {
+          options.triggerObj.update($.extend({}, options.triggerObj.data, {
+            isParent: true
+          }));
+        }
+      }
+
+      treeTable.addNodes(tableId, addOptions);
+    }
+
+    function handleUpdate(item, options) {
+      if (
+        !item
+        || hasActiveFilters()
+        || Number(item.parent_id || 0) !== Number(options.parentId || 0)
+        || !options.triggerObj
+        || typeof options.triggerObj.update !== 'function'
+      ) {
+        reloadTable();
+        return;
+      }
+
+      options.triggerObj.update(normalizeNode(item));
+    }
+
+    function handleDelete(obj, responseData) {
+      if (hasActiveFilters() || Number(responseData.parent_id || obj.data.parent_id || 0) > 0) {
+        reloadTable();
+        return;
+      }
+
+      if (typeof obj.del === 'function') {
+        obj.del();
+        return;
+      }
+
+      treeTable.removeNode(tableId, obj.tr.attr('data-index'));
+    }
+
+    function openForm(options) {
+      options = $.extend({
+        id: 0,
+        parentId: 0,
+        parentIndex: null,
+        triggerObj: null
+      }, options || {});
+
+      var url = '/admin/menu/form';
+      var title = '新增菜单';
+
+      if (options.id > 0) {
+        url += '?id=' + options.id;
+        title = '编辑菜单';
+      } else if (options.parentId > 0) {
+        url += '?parent_id=' + options.parentId;
+        title = '新增下级菜单';
+      }
+
+      layer.open({
+        type: 2,
+        title: title,
+        content: url,
+        area: ['860px', '700px'],
+        maxmin: true,
+        btn: ['保存', '取消'],
+        yes: function (index, layero) {
+          var iframeWindow = window['layui-layer-iframe' + index];
+          var submit = layero.find('iframe').contents().find('#LAY-menu-submit');
+
+          iframeWindow.layui.form.on('submit(LAY-menu-submit)', function (formData) {
+            var requestUrl = options.id > 0 ? '/admin/menu/update?id=' + options.id : '/admin/menu/save';
+
+            $.post(requestUrl, formData.field, function (res) {
+              if (res.code !== 200) {
+                layer.msg(res.msg || '保存失败');
+                return;
+              }
+
+              if (options.id > 0) {
+                handleUpdate(res.data || null, options);
+              } else {
+                handleCreate(res.data || null, options);
+              }
+
+              layer.msg(res.msg || '保存成功');
+              layer.close(index);
+            }, 'json').fail(function () {
+              layer.msg('保存请求失败');
+            });
+
+            return false;
+          });
+
+          submit.trigger('click');
+        }
+      });
+    }
+
+    function trimValue(value) {
+      return String(value == null ? '' : value).trim();
+    }
+  });
+  </script>
+</body>
+</html>

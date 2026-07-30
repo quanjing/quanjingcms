@@ -1,0 +1,903 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>关于我们 - {$newsSite.site_name|default='全景CMS'}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+            line-height: 1.6;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 999;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+            transition: box-shadow 0.3s;
+        }
+
+        .navbar.scrolled {
+            box-shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        .navbar .container {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .site-logo-image {
+            width: 100px;
+            object-fit: contain;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .logo span {
+            background: linear-gradient(135deg, #1e293b, #475569);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-menu a {
+            padding: 8px 18px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #334155;
+            transition: all 0.25s;
+            position: relative;
+        }
+
+        .nav-menu a:hover,
+        .nav-menu a.active {
+            color: #2563eb;
+        }
+
+        .nav-menu a.active {
+            font-weight: 600;
+        }
+
+        .nav-menu a:hover::after,
+        .nav-menu a.active::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            left: 50%;
+            width: 20px;
+            height: 3px;
+            border-radius: 4px;
+            background: #2563eb;
+            transform: translateX(-50%);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-outline,
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 22px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-outline {
+            border: 1.5px solid #e2e8f0;
+            color: #334155;
+        }
+
+        .btn-outline:hover {
+            border-color: #2563eb;
+            color: #2563eb;
+            background: rgba(37, 99, 235, 0.04);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 26px;
+            color: #1e293b;
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+
+        .page-header {
+            margin-top: 72px;
+            padding: 32px 0 24px;
+            background: #fff;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .breadcrumb a {
+            color: #2563eb;
+            font-weight: 500;
+        }
+
+        .breadcrumb .sep {
+            color: #94a3b8;
+        }
+
+        .breadcrumb .current {
+            color: #0f172a;
+            font-weight: 500;
+        }
+
+        .section-header {
+            max-width: 720px;
+            margin: 0 auto 48px;
+            text-align: center;
+        }
+
+        .section-header .subtitle {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding: 4px 18px;
+            border-radius: 40px;
+            background: rgba(37, 99, 235, 0.08);
+            color: #2563eb;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .section-header h2 {
+            margin-bottom: 12px;
+            color: #0f172a;
+            font-size: 36px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .section-header p {
+            max-width: 600px;
+            margin: 0 auto;
+            color: #475569;
+            font-size: 18px;
+        }
+
+        .about-intro {
+            padding: 72px 0 64px;
+            background: #fff;
+        }
+
+        .about-intro .grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 420px;
+            gap: 48px;
+            align-items: center;
+        }
+
+        .about-intro h1 {
+            margin-bottom: 18px;
+            color: #0f172a;
+            font-size: 42px;
+            line-height: 1.2;
+            letter-spacing: -0.6px;
+        }
+
+        .about-intro h1 i {
+            color: #2563eb;
+        }
+
+        .about-intro p {
+            margin-bottom: 16px;
+            color: #475569;
+            font-size: 16px;
+            line-height: 1.85;
+        }
+
+        .about-visual {
+            min-height: 320px;
+            border-radius: 24px;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.85), transparent 32%),
+                linear-gradient(135deg, #dbeafe, #bfdbfe 48%, #e0e7ff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2563eb;
+            font-size: 84px;
+            box-shadow: 0 18px 48px rgba(37, 99, 235, 0.14);
+        }
+
+        .mission-vision,
+        .team-section,
+        .honor-section {
+            padding: 72px 0;
+        }
+
+        .mv-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+        }
+
+        .mv-card,
+        .team-card,
+        .honor-item {
+            background: #fff;
+            border: 1px solid #f1f5f9;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.02);
+            transition: all 0.35s;
+        }
+
+        .mv-card {
+            padding: 40px 28px;
+            text-align: center;
+        }
+
+        .mv-card:hover,
+        .team-card:hover,
+        .honor-item:hover {
+            transform: translateY(-6px);
+            border-color: rgba(37, 99, 235, 0.22);
+            box-shadow: 0 16px 48px rgba(15, 23, 42, 0.06);
+        }
+
+        .mv-card .icon {
+            margin-bottom: 16px;
+            color: #2563eb;
+            font-size: 44px;
+        }
+
+        .mv-card h3 {
+            margin-bottom: 10px;
+            color: #0f172a;
+            font-size: 22px;
+        }
+
+        .mv-card p {
+            color: #475569;
+            font-size: 15px;
+            line-height: 1.75;
+        }
+
+        .timeline-section {
+            padding: 72px 0;
+            background: #fff;
+        }
+
+        .timeline {
+            max-width: 820px;
+            margin: 0 auto;
+            padding-left: 40px;
+            border-left: 3px solid #2563eb;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding: 0 0 46px 32px;
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            top: 6px;
+            left: -46px;
+            width: 16px;
+            height: 16px;
+            border: 4px solid #fff;
+            border-radius: 50%;
+            background: #2563eb;
+            box-shadow: 0 0 0 3px #2563eb;
+        }
+
+        .timeline-item .year {
+            margin-bottom: 4px;
+            color: #2563eb;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .timeline-item h4 {
+            margin-bottom: 4px;
+            color: #0f172a;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .timeline-item p {
+            color: #64748b;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        .team-section {
+            background: #f8fafc;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 32px;
+        }
+
+        .team-card {
+            padding: 28px 20px 24px;
+            text-align: center;
+        }
+
+        .team-card .avatar {
+            width: 96px;
+            height: 96px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #475569;
+            font-size: 32px;
+            font-weight: 600;
+        }
+
+        .team-card .name {
+            color: #0f172a;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .team-card .role {
+            margin: 2px 0 8px;
+            color: #2563eb;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .team-card .bio {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.55;
+        }
+
+        .culture-section {
+            padding: 72px 0;
+            background: #0f172a;
+            color: #fff;
+        }
+
+        .culture-section .section-header h2 {
+            color: #fff;
+        }
+
+        .culture-section .section-header p {
+            color: #94a3b8;
+        }
+
+        .culture-section .section-header .subtitle {
+            background: rgba(255, 255, 255, 0.08);
+            color: #93c5fd;
+        }
+
+        .culture-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 28px;
+        }
+
+        .culture-item {
+            padding: 28px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.04);
+            text-align: center;
+            transition: all 0.35s;
+        }
+
+        .culture-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-4px);
+        }
+
+        .culture-item .icon {
+            margin-bottom: 12px;
+            color: #60a5fa;
+            font-size: 36px;
+        }
+
+        .culture-item h4 {
+            margin-bottom: 6px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .culture-item p {
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.65;
+        }
+
+        .honor-section {
+            background: #fff;
+        }
+
+        .honor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 24px;
+        }
+
+        .honor-item {
+            padding: 24px 16px;
+            background: #f8fafc;
+            text-align: center;
+        }
+
+        .honor-item .icon {
+            margin-bottom: 8px;
+            color: #2563eb;
+            font-size: 44px;
+        }
+
+        .honor-item .name {
+            color: #0f172a;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .cta-section {
+            padding: 64px 0;
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            color: #fff;
+            text-align: center;
+        }
+
+        .cta-section h2 {
+            margin-bottom: 12px;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .cta-section p {
+            max-width: 640px;
+            margin: 0 auto 28px;
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .btn-white {
+            display: inline-block;
+            padding: 14px 44px;
+            border-radius: 60px;
+            background: #fff;
+            color: #2563eb;
+            font-size: 16px;
+            font-weight: 600;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s;
+        }
+
+        .btn-white:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .footer {
+            padding: 60px 0 32px;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 48px;
+            margin-bottom: 40px;
+        }
+
+        .footer-brand h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            color: #fff;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .footer-brand p {
+            max-width: 320px;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .footer-col h4 {
+            margin-bottom: 16px;
+            color: #f1f5f9;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .footer-col li {
+            margin-bottom: 10px;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .footer-col a:hover {
+            color: #e2e8f0;
+        }
+
+        .footer-col i {
+            width: 18px;
+            margin-right: 8px;
+            color: #60a5fa;
+        }
+
+        .footer-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .socials {
+            display: flex;
+            gap: 16px;
+        }
+
+        .socials a {
+            color: #64748b;
+            font-size: 18px;
+            transition: all 0.3s;
+        }
+
+        .socials a:hover {
+            color: #e2e8f0;
+        }
+
+        @media (max-width: 992px) {
+            .about-intro .grid,
+            .mv-grid,
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 72px;
+                left: 0;
+                right: 0;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 4px;
+                padding: 20px 24px;
+                background: rgba(255, 255, 255, 0.98);
+                border-bottom: 1px solid #e2e8f0;
+                box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+            }
+
+            .nav-menu.open {
+                display: flex;
+            }
+
+            .nav-menu a {
+                width: 100%;
+                padding: 12px 18px;
+                border-radius: 12px;
+            }
+
+            .nav-actions .btn-outline,
+            .nav-actions .btn-primary {
+                display: none;
+            }
+
+            .menu-toggle {
+                display: inline-flex;
+            }
+
+            .section-header h2,
+            .about-intro h1 {
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+{include file="common/site_header"}
+
+<section class="page-header">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="/"><i class="fas fa-home"></i> 主页</a>
+            <span class="sep">/</span>
+            <span class="current">关于我们</span>
+        </div>
+    </div>
+</section>
+
+<section class="about-intro">
+    <div class="container">
+        <div class="grid">
+            <div class="text">
+                <h1><i class="fas fa-flag"></i> 让内容管理更高效、更可靠</h1>
+                <p>全景CMS 面向企业官网、新闻资讯、专题单页和多场景内容发布，提供稳定清晰的内容管理能力，帮助团队把内容生产、审核、发布和展示流程沉淀为可持续运营的系统。</p>
+                <p>我们关注后台配置与前台展示的一致性，强调模板复用、栏目扩展、数据回显和访问路径的可靠性，让运营人员可以在后台完成内容维护，前台页面实时呈现统一的品牌体验。</p>
+                <p>从基础栏目、文章资讯到企业介绍、服务说明与营销落地页，全景CMS 都以简洁、可控、可扩展为核心原则，服务企业长期数字化建设。</p>
+            </div>
+            <div class="about-visual"><i class="fas fa-cubes"></i></div>
+        </div>
+    </div>
+</section>
+
+<section class="mission-vision">
+    <div class="container">
+        <div class="section-header">
+            <span class="subtitle"><i class="fas fa-bullseye"></i> 核心信念</span>
+            <h2>使命 · 愿景 · 价值观</h2>
+            <p>以稳定的产品能力和清晰的内容结构，支撑企业持续输出有价值的信息。</p>
+        </div>
+        <div class="mv-grid">
+            <div class="mv-card">
+                <div class="icon"><i class="fas fa-rocket"></i></div>
+                <h3>使命</h3>
+                <p>降低内容管理门槛，让团队可以快速搭建栏目、维护页面、发布资讯，并保持前后台数据一致。</p>
+            </div>
+            <div class="mv-card">
+                <div class="icon"><i class="fas fa-eye"></i></div>
+                <h3>愿景</h3>
+                <p>成为企业内容运营的稳定基础设施，让官网、资讯和单页都能以统一标准持续演进。</p>
+            </div>
+            <div class="mv-card">
+                <div class="icon"><i class="fas fa-heart"></i></div>
+                <h3>价值观</h3>
+                <p><strong>清晰可控</strong> · <strong>稳定优先</strong> · <strong>配置驱动</strong> · <strong>持续迭代</strong>，用工程质量保障内容体验。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="team-section">
+    <div class="container">
+        <div class="section-header">
+            <span class="subtitle"><i class="fas fa-users"></i> 核心团队</span>
+            <h2>以产品和工程为核心</h2>
+            <p>团队覆盖产品规划、后端架构、前端体验、内容运营和客户支持，保持问题闭环。</p>
+        </div>
+        <div class="team-grid">
+            <div class="team-card">
+                <div class="avatar">产</div>
+                <div class="name">产品团队</div>
+                <div class="role">体验与流程设计</div>
+                <div class="bio">负责栏目、内容、模板和运营流程设计，确保后台操作与前台展示一致。</div>
+            </div>
+            <div class="team-card">
+                <div class="avatar">研</div>
+                <div class="name">研发团队</div>
+                <div class="role">架构与功能实现</div>
+                <div class="bio">关注代码质量、权限边界、数据模型和渲染稳定性，支撑长期维护。</div>
+            </div>
+            <div class="team-card">
+                <div class="avatar">设</div>
+                <div class="name">设计团队</div>
+                <div class="role">视觉与模板体系</div>
+                <div class="bio">沉淀首页、列表、详情、单页等常用页面样式，保障品牌展示统一。</div>
+            </div>
+            <div class="team-card">
+                <div class="avatar">服</div>
+                <div class="name">服务团队</div>
+                <div class="role">交付与支持</div>
+                <div class="bio">协助企业完成站点搭建、内容迁移、模板调优和上线后的持续维护。</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="culture-section">
+    <div class="container">
+        <div class="section-header">
+            <span class="subtitle"><i class="fas fa-hand-holding-heart"></i> 文化基因</span>
+            <h2>我们倡导的工作方式</h2>
+            <p>少做无效堆砌，多做能被验证、能被复用、能稳定交付的工作。</p>
+        </div>
+        <div class="culture-grid">
+            <div class="culture-item">
+                <div class="icon"><i class="fas fa-lightbulb"></i></div>
+                <h4>清晰表达</h4>
+                <p>需求、数据和模板边界讲清楚，减少误解和返工。</p>
+            </div>
+            <div class="culture-item">
+                <div class="icon"><i class="fas fa-shield-alt"></i></div>
+                <h4>稳定优先</h4>
+                <p>每次调整都关注可访问、可回显、可维护，不牺牲基础可靠性。</p>
+            </div>
+            <div class="culture-item">
+                <div class="icon"><i class="fas fa-layer-group"></i></div>
+                <h4>结构复用</h4>
+                <p>用统一的模板结构承载不同内容，降低后续维护成本。</p>
+            </div>
+            <div class="culture-item">
+                <div class="icon"><i class="fas fa-check-circle"></i></div>
+                <h4>结果可验</h4>
+                <p>页面状态、数据来源和展示效果都要能被快速验证。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="honor-section">
+    <div class="container">
+        <div class="section-header">
+            <span class="subtitle"><i class="fas fa-trophy"></i> 能力沉淀</span>
+            <h2>面向企业站点的基础能力</h2>
+            <p>这些能力共同构成 CMS 前后台联动的核心基础。</p>
+        </div>
+        <div class="honor-grid">
+            <div class="honor-item">
+                <div class="icon"><i class="fas fa-sitemap"></i></div>
+                <div class="name">栏目管理</div>
+            </div>
+            <div class="honor-item">
+                <div class="icon"><i class="fas fa-newspaper"></i></div>
+                <div class="name">内容发布</div>
+            </div>
+            <div class="honor-item">
+                <div class="icon"><i class="fas fa-file-alt"></i></div>
+                <div class="name">单页配置</div>
+            </div>
+            <div class="honor-item">
+                <div class="icon"><i class="fas fa-palette"></i></div>
+                <div class="name">模板皮肤</div>
+            </div>
+            <div class="honor-item">
+                <div class="icon"><i class="fas fa-link"></i></div>
+                <div class="name">路径路由</div>
+            </div>
+            <div class="honor-item">
+                <div class="icon"><i class="fas fa-cogs"></i></div>
+                <div class="name">系统配置</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta-section">
+    <div class="container">
+        <h2>一起构建更稳定的内容展示体系</h2>
+        <p>从首页到新闻资讯，从后台单页到静态介绍页，让每个入口都有清晰的数据来源和一致的视觉体验。</p>
+        <a href="/" class="btn-white">返回 CMS 主页 <i class="fas fa-arrow-right" style="margin-left:8px;"></i></a>
+    </div>
+</section>
+
+{include file="common/site_footer"}
+
+<script>
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+        navbar.classList.toggle('scrolled', window.scrollY > 20);
+    });
+
+    const menuToggle = document.getElementById('menuToggle');
+    const navMenu = document.getElementById('navMenu');
+    if (menuToggle && navMenu) {
+        menuToggle.addEventListener('click', () => {
+            navMenu.classList.toggle('open');
+            const icon = menuToggle.querySelector('i');
+            icon.classList.toggle('fa-bars');
+            icon.classList.toggle('fa-times');
+        });
+
+        document.querySelectorAll('.nav-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                navMenu.classList.remove('open');
+                const icon = menuToggle.querySelector('i');
+                icon.classList.add('fa-bars');
+                icon.classList.remove('fa-times');
+            });
+        });
+    }
+
+    const timelineItems = document.querySelectorAll('.timeline-item');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateX(0)';
+            }
+        });
+    }, { threshold: 0.2 });
+
+    timelineItems.forEach((item, index) => {
+        item.style.opacity = '0';
+        item.style.transform = 'translateX(-16px)';
+        item.style.transition = `opacity 0.5s ease ${index * 0.1}s, transform 0.5s ease ${index * 0.1}s`;
+        observer.observe(item);
+    });
+</script>
+</body>
+</html>
+

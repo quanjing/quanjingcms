@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {include file="common/head"}
+  <style>
+    .news-template-page-page {
+      padding: 16px;
+      height: 100vh;
+      box-sizing: border-box;
+    }
+
+    .news-template-page-table-card {
+      height: 100%;
+      margin-bottom: 0;
+    }
+
+    .news-template-page-table-card .layui-card-body {
+      height: 100%;
+      box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+  <div class="layui-fluid news-template-page-page">
+    <div class="layui-card news-template-page-table-card">
+      <div class="layui-card-body">
+        <table id="LAY-admin-news-template-page-table" lay-filter="LAY-admin-news-template-page-table"></table>
+      </div>
+    </div>
+  </div>
+
+  <script type="text/html" id="LAY-admin-news-template-page-toolbar">
+    <div class="layui-btn-container">
+      {if admin_has_button_permission('news.template.add')}
+      <button class="layui-btn layui-btn-sm" lay-event="add">新增页面</button>
+      {/if}
+    </div>
+  </script>
+
+  <script type="text/html" id="LAY-admin-news-template-page-bar">
+    {if admin_has_button_permission('news.template.edit')}
+    <a class="layui-btn layui-btn-xs" lay-event="edit">编辑</a>
+    {/if}
+    {if admin_has_button_permission('news.template.delete')}
+    <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
+    {/if}
+  </script>
+
+  <script type="text/html" id="LAY-admin-news-template-page-type">
+    {{# if(d.page_type == 1){ }}
+    <span class="layui-badge layui-bg-blue">首页</span>
+    {{# } else if(d.page_type == 2){ }}
+    <span class="layui-badge layui-bg-cyan">列表</span>
+    {{# } else if(d.page_type == 3){ }}
+    <span class="layui-badge layui-bg-green">详情</span>
+    {{# } else if(d.page_type == 4){ }}
+    <span class="layui-badge layui-bg-orange">单页</span>
+    {{# } else { }}
+    <span class="layui-badge">自定义</span>
+    {{# } }}
+  </script>
+
+  <script type="text/html" id="LAY-admin-news-template-page-default">
+    {{# if(d.is_default == 1){ }}
+    <span class="layui-badge layui-bg-green">默认页</span>
+    {{# } else { }}
+    <span class="layui-badge layui-bg-gray">否</span>
+    {{# } }}
+  </script>
+
+  <script type="text/html" id="LAY-admin-news-template-page-status">
+    {{# if(d.status == 0){ }}
+    <span class="layui-badge layui-bg-green">启用</span>
+    {{# } else { }}
+    <span class="layui-badge">停用</span>
+    {{# } }}
+  </script>
+
+  {include file="common/foot"}
+  <script>
+  layui.config({
+    base: '/app/admin/'
+  }).use(['index', 'table', 'layer'], function () {
+    var $ = layui.$;
+    var table = layui.table;
+    var layer = layui.layer;
+    var tableId = 'LAY-admin-news-template-page-table';
+    var templateId = Number('{$templateId|default=0}');
+    var resizeTimer = 0;
+
+    table.render({
+      elem: '#' + tableId,
+      id: tableId,
+      url: '/news/template/pageList',
+      method: 'get',
+      where: {
+        template_id: templateId
+      },
+      response: {
+        statusCode: 200
+      },
+      page: true,
+      limit: 20,
+      toolbar: '#LAY-admin-news-template-page-toolbar',
+      height: 'full-50',
+      cols: [[
+        {field: 'id', title: 'ID', width: 80, sort: true},
+        {field: 'page_name', title: '页面名称', minWidth: 180},
+        {field: 'page_code', title: '页面编码', minWidth: 140},
+        {field: 'page_type', title: '类型', width: 90, align: 'center', templet: '#LAY-admin-news-template-page-type'},
+        {field: 'route_rule', title: '路由规则', minWidth: 180},
+        {field: 'file_path', title: '模板文件', minWidth: 180},
+        {field: 'controller', title: '控制器', width: 120},
+        {field: 'action', title: '方法', width: 120},
+        {field: 'is_default', title: '默认页', width: 90, align: 'center', templet: '#LAY-admin-news-template-page-default'},
+        {field: 'status', title: '状态', width: 90, align: 'center', templet: '#LAY-admin-news-template-page-status'},
+        {field: 'sort', title: '排序', width: 80, align: 'center'},
+        {title: '操作', width: 150, fixed: 'right', align: 'center', toolbar: '#LAY-admin-news-template-page-bar'}
+      ]]
+    });
+
+    table.on('toolbar(' + tableId + ')', function (obj) {
+      if (obj.event === 'add') {
+        openForm(0);
+      }
+    });
+
+    table.on('tool(' + tableId + ')', function (obj) {
+      if (obj.event === 'edit') {
+        openForm(obj.data.id);
+        return;
+      }
+
+      if (obj.event === 'del') {
+        layer.confirm('确认删除该模板页面吗？', function (index) {
+          $.post('/news/template/pageDelete', {id: obj.data.id}, function (res) {
+            if (res.code !== 200) {
+              layer.msg(res.msg || '删除失败');
+              return;
+            }
+
+            layer.msg(res.msg || '删除成功');
+            table.reload(tableId);
+          }, 'json').fail(function () {
+            layer.msg('删除请求失败');
+          });
+
+          layer.close(index);
+        });
+      }
+    });
+
+    function openForm(id) {
+      var title = id > 0 ? '编辑模板页面' : '新增模板页面';
+      var url = '/news/template/pageForm?template_id=' + templateId;
+
+      if (id > 0) {
+        url += '&id=' + id;
+      }
+
+      layer.open({
+        type: 2,
+        title: title,
+        content: url,
+        area: ['820px', '640px'],
+        maxmin: true,
+        btn: ['保存', '取消'],
+        yes: function (index, layero) {
+          var iframeWindow = window['layui-layer-iframe' + index];
+          var submit = layero.find('iframe').contents().find('#LAY-news-template-page-submit');
+
+          iframeWindow.layui.form.on('submit(LAY-news-template-page-submit)', function (formData) {
+            var requestUrl = id > 0 ? '/news/template/pageUpdate?id=' + id : '/news/template/pageSave';
+
+            $.post(requestUrl, formData.field, function (res) {
+              if (res.code !== 200) {
+                layer.msg(res.msg || '保存失败');
+                return;
+              }
+
+              layer.msg(res.msg || '保存成功');
+              table.reload(tableId);
+              layer.close(index);
+            }, 'json').fail(function () {
+              layer.msg('保存请求失败');
+            });
+
+            return false;
+          });
+
+          submit.trigger('click');
+        }
+      });
+    }
+  });
+  </script>
+</body>
+</html>

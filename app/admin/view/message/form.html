@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {include file="common/head"}
+  <style>
+    .message-member-box,
+    .message-filter-source-box {
+      border: 1px solid #e2e2e2;
+      border-radius: 6px;
+      padding: 10px 12px;
+      background: #fff;
+    }
+
+    .message-content-textarea {
+      min-height: 220px;
+    }
+
+    .message-section {
+      padding: 16px 18px;
+      border: 1px solid #f0f0f0;
+      border-radius: 8px;
+      background: #fafafa;
+      margin-bottom: 16px;
+    }
+
+    .message-section-title {
+      margin: 0 0 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .message-match-tip {
+      margin-top: 10px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div class="layui-fluid" style="padding: 20px;">
+    <form class="layui-form" lay-filter="LAY-message-form">
+      <div class="layui-form-item">
+        <label class="layui-form-label">发送方式</label>
+        <div class="layui-input-block">
+          <input type="radio" name="send_mode" value="single" title="指定会员" checked>
+          <input type="radio" name="send_mode" value="filter" title="按条件群发">
+        </div>
+      </div>
+
+      <div class="message-section" id="LAY-message-single-panel">
+        <div class="message-section-title">接收会员</div>
+        <div class="layui-form-item" style="margin-bottom:0;">
+          <div class="layui-input-block" style="margin-left:0;">
+            <div id="LAY-message-member-select" class="message-member-box"></div>
+            <div class="layui-word-aux">支持按会员编号、昵称、手机号、邮箱搜索。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="message-section" id="LAY-message-filter-panel" style="display:none;">
+        <div class="message-section-title">会员筛选条件</div>
+        <div class="layui-row layui-col-space12">
+          <div class="layui-col-md6">
+            <div class="layui-form-item">
+              <label class="layui-form-label">关键词</label>
+              <div class="layui-input-block">
+                <input type="text" name="filter_keyword" autocomplete="off" placeholder="编号 / 昵称 / 手机号 / 邮箱" class="layui-input">
+              </div>
+            </div>
+          </div>
+          <div class="layui-col-md3">
+            <div class="layui-form-item">
+              <label class="layui-form-label">状态</label>
+              <div class="layui-input-block">
+                <select name="filter_status">
+                  <option value="">全部</option>
+                  <option value="0">正常</option>
+                  <option value="1">禁用</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="layui-col-md3">
+            <div class="layui-form-item">
+              <label class="layui-form-label">微信绑定</label>
+              <div class="layui-input-block">
+                <select name="filter_wechat_bound">
+                  <option value="">全部</option>
+                  <option value="1">已绑定</option>
+                  <option value="0">未绑定</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="layui-form-item">
+          <label class="layui-form-label">会员来源</label>
+          <div class="layui-input-block">
+            <div id="LAY-message-filter-source-select" class="message-filter-source-box"></div>
+            <div class="layui-word-aux">不选择则不过滤来源。</div>
+          </div>
+        </div>
+
+        <div class="layui-form-item" style="margin-bottom:0;">
+          <div class="layui-input-block" style="margin-left:0;">
+            <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" id="LAY-message-filter-preview-btn">预览匹配人数</button>
+            <span class="message-match-tip" id="LAY-message-filter-match-tip">当前未统计匹配会员。</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item">
+        <label class="layui-form-label">消息标题</label>
+        <div class="layui-input-block">
+          <input type="text" name="title" lay-verify="required" autocomplete="off" placeholder="请输入消息标题" class="layui-input">
+        </div>
+      </div>
+
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">消息摘要</label>
+        <div class="layui-input-block">
+          <textarea name="summary" placeholder="请输入消息摘要" class="layui-textarea"></textarea>
+        </div>
+      </div>
+
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">消息内容</label>
+        <div class="layui-input-block">
+          <textarea name="content" lay-verify="required" placeholder="请输入消息内容" class="layui-textarea message-content-textarea"></textarea>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">业务类型</label>
+            <div class="layui-input-block">
+              <input type="text" name="biz_type" autocomplete="off" placeholder="例如 system / order / notice" class="layui-input">
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">状态</label>
+            <div class="layui-input-block">
+              <select name="status">
+                <option value="0">正常</option>
+                <option value="1">关闭</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">已读状态</label>
+            <div class="layui-input-block">
+              <select name="read_status" lay-filter="LAY-message-read-status">
+                <option value="0">未读</option>
+                <option value="1">已读</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">发送时间</label>
+            <div class="layui-input-block">
+              <input type="text" name="send_time" id="LAY-message-send-time" autocomplete="off" placeholder="请选择发送时间" class="layui-input">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item" id="LAY-message-read-time-item" style="display:none;">
+        <label class="layui-form-label">阅读时间</label>
+        <div class="layui-input-block">
+          <input type="text" name="read_time" id="LAY-message-read-time" autocomplete="off" placeholder="请选择阅读时间" class="layui-input">
+        </div>
+      </div>
+
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">备注</label>
+        <div class="layui-input-block">
+          <textarea name="remark" placeholder="请输入备注" class="layui-textarea"></textarea>
+        </div>
+      </div>
+
+      <div class="layui-hide">
+        <button type="submit" class="layui-btn" lay-submit lay-filter="LAY-message-submit" id="LAY-message-submit">提交</button>
+      </div>
+    </form>
+  </div>
+
+  {include file="common/foot"}
+  <script src="/static/xm-select.js"></script>
+  <script>
+  layui.config({
+    base: '/app/admin/'
+  }).use(['index', 'form', 'layer', 'laydate'], function () {
+    var $ = layui.$;
+    var form = layui.form;
+    var layer = layui.layer;
+    var laydate = layui.laydate;
+    var messageId = Number('{$id|default=0}');
+    var memberSelectInstance = null;
+    var sourceSelectInstance = null;
+
+    laydate.render({
+      elem: '#LAY-message-send-time',
+      type: 'datetime'
+    });
+
+    laydate.render({
+      elem: '#LAY-message-read-time',
+      type: 'datetime'
+    });
+
+    initMemberSelect([]);
+    initSourceSelect([]);
+    bindEvents();
+
+    form.val('LAY-message-form', {
+      send_mode: 'single',
+      biz_type: 'system',
+      read_status: 0,
+      status: 0
+    });
+    toggleReadTime(false);
+    toggleSendMode('single');
+
+    if (messageId > 0) {
+      $('input[name="send_mode"][value="filter"]').prop('disabled', true);
+      $.get('/admin/message/detail', {id: messageId}, function (res) {
+        if (res.code !== 200) {
+          layer.msg(res.msg || '读取站内消息失败');
+          return;
+        }
+
+        var data = res.data || {};
+        data.send_mode = 'single';
+        form.val('LAY-message-form', data);
+        initMemberSelect([{
+          value: Number(data.user_id || 0),
+          name: buildMemberText(data),
+          selected: true
+        }]);
+        toggleReadTime(Number(data.read_status || 0) === 1);
+        toggleSendMode('single');
+        form.render();
+      }, 'json').fail(function () {
+        layer.msg('读取站内消息失败');
+      });
+    }
+
+    function bindEvents() {
+      form.on('select(LAY-message-read-status)', function (data) {
+        toggleReadTime(Number(data.value || 0) === 1);
+      });
+
+      $(document).on('change', 'input[name="send_mode"]', function () {
+        toggleSendMode(String(this.value || 'single'));
+      });
+
+      $('#LAY-message-filter-preview-btn').on('click', function () {
+        previewMatchCount();
+      });
+    }
+
+    function initMemberSelect(initialData) {
+      if (memberSelectInstance) {
+        memberSelectInstance.update({
+          data: initialData
+        });
+        return;
+      }
+
+      memberSelectInstance = xmSelect.render({
+        el: '#LAY-message-member-select',
+        name: 'user_id',
+        radio: true,
+        clickClose: true,
+        filterable: true,
+        remoteSearch: true,
+        tips: '请选择接收会员',
+        searchTips: '输入会员编号/昵称/手机号/邮箱搜索',
+        height: '260px',
+        data: initialData,
+        prop: {
+          name: 'name',
+          value: 'value'
+        },
+        remoteMethod: function (val, cb) {
+          $.get('/admin/message/memberOptions', {
+            keyword: String(val || '').trim(),
+            selected_id: getSelectedMemberId()
+          }, function (res) {
+            cb(res.code === 200 && Array.isArray(res.data) ? res.data : []);
+          }, 'json').fail(function () {
+            cb([]);
+          });
+        }
+      });
+    }
+
+    function initSourceSelect(initialData) {
+      if (sourceSelectInstance) {
+        sourceSelectInstance.update({
+          data: initialData
+        });
+        return;
+      }
+
+      sourceSelectInstance = xmSelect.render({
+        el: '#LAY-message-filter-source-select',
+        name: 'filter_source',
+        radio: true,
+        clickClose: true,
+        filterable: true,
+        remoteSearch: true,
+        tips: '请选择会员来源',
+        searchTips: '输入来源值搜索',
+        height: '220px',
+        data: initialData,
+        prop: {
+          name: 'name',
+          value: 'value'
+        },
+        remoteMethod: function (val, cb) {
+          $.get('/admin/message/sourceOptions', {
+            keyword: String(val || '').trim()
+          }, function (res) {
+            cb(res.code === 200 && Array.isArray(res.data) ? res.data : []);
+          }, 'json').fail(function () {
+            cb([]);
+          });
+        }
+      });
+    }
+
+    function previewMatchCount() {
+      $.get('/admin/message/filterMemberCount', getFilterPayload(), function (res) {
+        if (res.code !== 200) {
+          layer.msg(res.msg || '统计匹配人数失败');
+          return;
+        }
+
+        var count = Number((res.data && res.data.count) || 0);
+        $('#LAY-message-filter-match-tip').text('当前匹配会员 ' + count + ' 人。');
+      }, 'json').fail(function () {
+        layer.msg('统计匹配人数失败');
+      });
+    }
+
+    function getFilterPayload() {
+      var source = getSelectedSource();
+      return {
+        filter_keyword: String($('input[name="filter_keyword"]').val() || '').trim(),
+        filter_status: String($('select[name="filter_status"]').val() || '').trim(),
+        filter_wechat_bound: String($('select[name="filter_wechat_bound"]').val() || '').trim(),
+        filter_source: source
+      };
+    }
+
+    function toggleSendMode(mode) {
+      var isFilter = mode === 'filter';
+      $('#LAY-message-single-panel').toggle(!isFilter);
+      $('#LAY-message-filter-panel').toggle(isFilter);
+    }
+
+    function getSelectedMemberId() {
+      if (!memberSelectInstance) {
+        return 0;
+      }
+
+      var values = memberSelectInstance.getValue('value');
+      return Number((values && values[0]) || 0);
+    }
+
+    function getSelectedSource() {
+      if (!sourceSelectInstance) {
+        return '';
+      }
+
+      var values = sourceSelectInstance.getValue('value');
+      return String((values && values[0]) || '').trim();
+    }
+
+    function buildMemberText(data) {
+      var nickname = String(data.member_name || '').trim() || '会员';
+      var code = String(data.member_code || '').trim() || '-';
+      var phone = String(data.member_phone || '').trim();
+      var text = nickname + '（' + code;
+      if (phone) {
+        text += ' / ' + phone;
+      }
+      text += '）';
+      return text;
+    }
+
+    function toggleReadTime(show) {
+      $('#LAY-message-read-time-item').toggle(!!show);
+    }
+
+    window.collectMessageFormExtraFields = function () {
+      return {
+        user_id: getSelectedMemberId(),
+        filter_source: getSelectedSource()
+      };
+    };
+  });
+  </script>
+</body>
+</html>

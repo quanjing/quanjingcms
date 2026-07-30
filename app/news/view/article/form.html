@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {include file="common/head"}
+  <style>
+    .news-article-form-page {
+      padding: 20px;
+    }
+
+    .news-article-form .layui-form-label {
+      width: 110px;
+      white-space: nowrap;
+      box-sizing: border-box;
+    }
+
+    .news-article-form .layui-input-block {
+      margin-left: 110px;
+    }
+
+    .news-article-cover-box {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .news-article-cover-preview {
+      width: 160px;
+      height: 110px;
+      border: 1px solid #e2e2e2;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #fafafa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .news-article-cover-preview img {
+      max-width: 100%;
+      max-height: 100%;
+      display: block;
+    }
+
+    .news-article-cover-empty {
+      color: #999;
+      font-size: 12px;
+    }
+
+    .news-article-editor-shell {
+      border: 1px solid #e6e6e6;
+      border-radius: 2px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .news-article-editor-shell .w-e-toolbar {
+      border-bottom: 1px solid #e6e6e6;
+    }
+
+    .news-article-editor-shell .w-e-text-container {
+      min-height: 280px;
+    }
+
+    .news-article-editor-shell .w-e-scroll {
+      min-height: 240px;
+    }
+
+    .news-article-ai-panel {
+      margin-bottom: 12px;
+      padding: 12px;
+      border: 1px solid #e6e6e6;
+      border-radius: 2px;
+      background: #fafafa;
+    }
+
+    .news-article-ai-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .news-article-ai-actions .layui-btn {
+      margin: 0;
+    }
+
+    .news-article-ai-actions .layui-input-inline {
+      float: none;
+      width: 150px;
+    }
+
+    .news-article-ai-prompt {
+      min-height: 72px;
+      resize: vertical;
+    }
+
+    .news-article-ai-status {
+      margin-top: 8px;
+      color: #666;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .news-site-hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="layui-fluid news-article-form-page">
+    <form class="layui-form news-article-form" lay-filter="LAY-news-article-form" novalidate>
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md4 news-site-hidden">
+          <div class="layui-form-item">
+            <label class="layui-form-label">所属站点</label>
+            <div class="layui-input-block">
+              <select name="site_id" id="LAY-news-article-site"></select>
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md8">
+          <div class="layui-form-item">
+            <label class="layui-form-label">所属栏目</label>
+            <div class="layui-input-block">
+              <select name="channel_id" id="LAY-news-article-channel"></select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item">
+        <label class="layui-form-label">文章标题</label>
+        <div class="layui-input-block">
+          <input type="text" name="title" lay-verify="required" autocomplete="off" placeholder="请输入文章标题" class="layui-input">
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">副标题</label>
+            <div class="layui-input-block">
+              <input type="text" name="sub_title" autocomplete="off" placeholder="请输入副标题" class="layui-input">
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">访问别名</label>
+            <div class="layui-input-block">
+              <input type="text" name="slug" autocomplete="off" placeholder="留空自动生成，如：company-news-001" class="layui-input">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item">
+        <label class="layui-form-label">封面图</label>
+        <div class="layui-input-block">
+          <div class="news-article-cover-box">
+            <div class="news-article-cover-preview" id="LAY-news-article-cover-preview">
+              <span class="news-article-cover-empty">暂无封面</span>
+            </div>
+            <div style="flex:1;">
+              <div class="layui-input-inline" style="width: calc(100% - 140px);">
+                <input type="text" name="cover" id="LAY-news-article-cover-input" autocomplete="off" placeholder="封面图地址" class="layui-input">
+              </div>
+              <button type="button" class="layui-btn layui-btn-normal" id="LAY-news-article-cover-upload">上传图片</button>
+              <div class="layui-word-aux" style="margin-top: 10px;">建议上传统一比例的封面图，便于列表展示。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">内容摘要</label>
+        <div class="layui-input-block">
+          <textarea name="summary" placeholder="请输入内容摘要" class="layui-textarea" style="min-height: 96px;"></textarea>
+        </div>
+      </div>
+
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">正文内容</label>
+        <div class="layui-input-block">
+          <div class="news-article-ai-panel">
+            <div class="news-article-ai-actions">
+              <button type="button" class="layui-btn layui-btn-sm" data-ai-action="generate">AI 生成正文</button>
+              <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" data-ai-action="continue">AI 续写内容</button>
+              <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" data-ai-action="polish">AI 润色正文</button>
+              <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" data-ai-action="summary">生成摘要</button>
+              <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" data-ai-action="seo">生成 SEO</button>
+              <div class="layui-input-inline">
+                <select id="LAY-news-article-ai-apply-mode">
+                  <option value="replace">替换正文</option>
+                  <option value="append">追加正文</option>
+                </select>
+              </div>
+            </div>
+            <textarea id="LAY-news-article-ai-prompt" class="layui-textarea news-article-ai-prompt" placeholder="补充写作要求，例如目标受众、文章风格、重点信息、字数范围。"></textarea>
+            <div class="news-article-ai-status" id="LAY-news-article-ai-status">AI 配置优先读取系统配置；未配置时回退到环境变量 AI_API_KEY、AI_BASE_URL、AI_MODEL。</div>
+          </div>
+          <div class="news-article-editor-shell">
+            <div id="LAY-news-article-toolbar"></div>
+            <div id="LAY-news-article-editor"></div>
+          </div>
+          <div class="layui-word-aux" style="margin-top: 8px;">支持图片和视频上传，图片不超过 5MB，视频不超过 50MB</div>
+          <textarea name="content" id="LAY-news-article-content" lay-verify="required" class="layui-hide"></textarea>
+          <input type="hidden" name="content_type" value="1">
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md4">
+          <div class="layui-form-item">
+            <label class="layui-form-label">文章来源</label>
+            <div class="layui-input-block">
+              <input type="text" name="source" autocomplete="off" placeholder="如：官方网站、转载、原创" class="layui-input">
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md4">
+          <div class="layui-form-item">
+            <label class="layui-form-label">来源链接</label>
+            <div class="layui-input-block">
+              <input type="text" name="source_url" autocomplete="off" placeholder="请输入来源链接" class="layui-input">
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md4">
+          <div class="layui-form-item">
+            <label class="layui-form-label">作者名称</label>
+            <div class="layui-input-block">
+              <input type="text" name="author" autocomplete="off" placeholder="请输入作者名称" class="layui-input">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md4">
+          <div class="layui-form-item">
+            <label class="layui-form-label">详情模板</label>
+            <div class="layui-input-block">
+              <select name="template_id" id="LAY-news-article-template"></select>
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md4">
+          <div class="layui-form-item">
+            <label class="layui-form-label">内容状态</label>
+            <div class="layui-input-block">
+              <select name="status">
+                <option value="0">草稿</option>
+                <option value="1">待审</option>
+                <option value="2">已发布</option>
+                <option value="3">已下线</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md4">
+          <div class="layui-form-item">
+            <label class="layui-form-label">排序</label>
+            <div class="layui-input-block">
+              <input type="number" name="sort" autocomplete="off" placeholder="请输入排序值" class="layui-input">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md4">
+          <div class="layui-form-item">
+            <label class="layui-form-label">是否置顶</label>
+            <div class="layui-input-block">
+              <select name="is_top">
+                <option value="0">否</option>
+                <option value="1">是</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md4">
+          <div class="layui-form-item">
+            <label class="layui-form-label">是否推荐</label>
+            <div class="layui-input-block">
+              <select name="is_recommend">
+                <option value="0">否</option>
+                <option value="1">是</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md4">
+          <div class="layui-form-item">
+            <label class="layui-form-label">允许评论</label>
+            <div class="layui-input-block">
+              <select name="allow_comment">
+                <option value="1">允许</option>
+                <option value="0">关闭</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">发布时间</label>
+            <div class="layui-input-block">
+              <input type="text" name="publish_time" id="LAY-news-article-publish-time" autocomplete="off" placeholder="请选择发布时间" class="layui-input">
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">过期时间</label>
+            <div class="layui-input-block">
+              <input type="text" name="expire_time" id="LAY-news-article-expire-time" autocomplete="off" placeholder="请选择过期时间" class="layui-input">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">SEO 标题</label>
+            <div class="layui-input-block">
+              <input type="text" name="seo_title" autocomplete="off" placeholder="请输入 SEO 标题" class="layui-input">
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">SEO 关键词</label>
+            <div class="layui-input-block">
+              <input type="text" name="seo_keywords" autocomplete="off" placeholder="请输入 SEO 关键词" class="layui-input">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">SEO 描述</label>
+        <div class="layui-input-block">
+          <textarea name="seo_description" placeholder="请输入 SEO 描述" class="layui-textarea"></textarea>
+        </div>
+      </div>
+
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">备注</label>
+        <div class="layui-input-block">
+          <textarea name="remark" placeholder="请输入备注" class="layui-textarea"></textarea>
+        </div>
+      </div>
+
+      <div class="layui-hide">
+        <button type="submit" class="layui-btn" lay-submit lay-filter="LAY-news-article-submit" id="LAY-news-article-submit">提交</button>
+      </div>
+    </form>
+  </div>
+
+  {include file="common/foot"}
+  <script>
+  layui.config({
+    base: '/app/admin/'
+  }).use(['index', 'form', 'layer', 'laydate', 'wangeditor', 'uploadflow'], function () {
+    var $ = layui.$;
+    var form = layui.form;
+    var layer = layui.layer;
+    var laydate = layui.laydate;
+    var wangeditor = layui.wangeditor;
+    var uploadflow = layui.uploadflow;
+    var articleId = Number('{$id|default=0}');
+    var siteOptions = {$siteOptionsJson|raw};
+    var channelOptions = {$channelOptionsJson|raw};
+    var templateOptions = {$templateOptionsJson|raw};
+    var articleEditor = null;
+    var aiRunning = false;
+
+    renderSelectOptions();
+    initUploader();
+    initDate();
+    bindAiActions();
+
+    if (articleId > 0) {
+      $.get('/news/article/detail', {id: articleId}, function (res) {
+        if (res.code !== 200) {
+          layer.msg(res.msg || '读取内容信息失败');
+          return;
+        }
+
+        var data = res.data || {};
+        form.val('LAY-news-article-form', data);
+        renderCover(data.cover || '');
+        initEditor(data.content || '');
+      }, 'json').fail(function () {
+        layer.msg('读取内容信息失败');
+      });
+    } else {
+      form.val('LAY-news-article-form', {
+        site_id: siteOptions.length ? Number(siteOptions[0].id || 0) : 0,
+        status: 0,
+        sort: 0,
+        is_top: 0,
+        is_recommend: 0,
+        allow_comment: 1,
+        template_id: 0
+      });
+      initEditor('');
+    }
+
+    $('#LAY-news-article-cover-input').on('input', function () {
+      renderCover($(this).val());
+    });
+
+    $('#LAY-news-article-channel').on('change', function () {
+      var channelId = Number($(this).val() || 0);
+      var selected = null;
+      layui.each(channelOptions || [], function (_, item) {
+        if (Number(item.id || 0) === channelId) {
+          selected = item;
+          return true;
+        }
+      });
+
+      if (selected && Number(selected.site_id || 0) > 0) {
+        $('select[name="site_id"]').val(String(selected.site_id));
+        form.render('select');
+      }
+    });
+
+    function bindAiActions() {
+      $(document).on('click', '[data-ai-action]', function () {
+        var action = String($(this).attr('data-ai-action') || '').trim();
+        if (action) {
+          runAiAction(action);
+        }
+      });
+    }
+
+    function runAiAction(action) {
+      if (aiRunning) {
+        layer.msg('AI 正在处理中，请稍候');
+        return;
+      }
+
+      syncEditorContent();
+
+      var payload = {
+        action: action,
+        prompt: $('#LAY-news-article-ai-prompt').val() || '',
+        title: $('input[name="title"]').val() || '',
+        sub_title: $('input[name="sub_title"]').val() || '',
+        summary: $('textarea[name="summary"]').val() || '',
+        content: $('#LAY-news-article-content').val() || '',
+        seo_title: $('input[name="seo_title"]').val() || '',
+        seo_keywords: $('input[name="seo_keywords"]').val() || '',
+        seo_description: $('textarea[name="seo_description"]').val() || ''
+      };
+
+      if (action === 'generate' && !String(payload.title).trim() && !String(payload.prompt).trim()) {
+        layer.msg('请至少填写文章标题或补充写作要求');
+        return;
+      }
+
+      if ((action === 'continue' || action === 'polish' || action === 'summary' || action === 'seo')
+        && !String(payload.content).trim() && !String(payload.title).trim()) {
+        layer.msg('请至少填写文章标题或正文内容');
+        return;
+      }
+
+      aiRunning = true;
+      updateAiStatus('AI 正在处理中...');
+      var loading = layer.load(1, {shade: 0.12});
+
+      $.post('/news/article/aiAssist', payload, function (res) {
+        layer.close(loading);
+        aiRunning = false;
+
+        if (!res || res.code !== 200) {
+          updateAiStatus((res && res.msg) || 'AI 处理失败');
+          layer.msg((res && res.msg) || 'AI 处理失败');
+          return;
+        }
+
+        applyAiResult(action, res.data || {});
+        updateAiStatus(buildAiSuccessText(action, res.data || {}));
+        layer.msg(res.msg || 'AI 处理完成');
+      }, 'json').fail(function () {
+        layer.close(loading);
+        aiRunning = false;
+        updateAiStatus('AI 请求失败，请稍后重试');
+        layer.msg('AI 请求失败，请稍后重试');
+      });
+    }
+
+    function applyAiResult(action, data) {
+      if ((action === 'generate' || action === 'continue' || action === 'polish') && data.content_html) {
+        var currentHtml = $('#LAY-news-article-content').val() || '';
+        var mode = $('#LAY-news-article-ai-apply-mode').val() || 'replace';
+        var nextHtml = mode === 'append' && action !== 'polish'
+          ? joinHtml(currentHtml, data.content_html)
+          : String(data.content_html || '');
+
+        setEditorHtml(nextHtml);
+      }
+
+      if (data.summary) {
+        $('textarea[name="summary"]').val(data.summary);
+      }
+
+      if (action === 'seo') {
+        if (data.seo_title) {
+          $('input[name="seo_title"]').val(data.seo_title);
+        }
+        if (data.seo_keywords) {
+          $('input[name="seo_keywords"]').val(data.seo_keywords);
+        }
+        if (data.seo_description) {
+          $('textarea[name="seo_description"]').val(data.seo_description);
+        }
+      }
+    }
+
+    function setEditorHtml(html) {
+      var value = String(html || '');
+      $('#LAY-news-article-content').val(value);
+      initEditor(value);
+    }
+
+    function syncEditorContent() {
+      if (articleEditor && typeof articleEditor.sync === 'function') {
+        articleEditor.sync();
+      }
+    }
+
+    function joinHtml(currentHtml, appendHtml) {
+      var before = String(currentHtml || '').trim();
+      var after = String(appendHtml || '').trim();
+
+      if (!before) {
+        return after;
+      }
+
+      if (!after) {
+        return before;
+      }
+
+      return before + '\n' + after;
+    }
+
+    function updateAiStatus(text) {
+      $('#LAY-news-article-ai-status').text(String(text || ''));
+    }
+
+    function buildAiSuccessText(action, data) {
+      if (action === 'summary' && data.summary) {
+        return '摘要已生成并回填到表单。';
+      }
+
+      if (action === 'seo') {
+        return 'SEO 标题、关键词和描述已生成。';
+      }
+
+      if (action === 'continue') {
+        return '续写内容已生成并写入正文。';
+      }
+
+      if (action === 'polish') {
+        return '正文已润色并回填。';
+      }
+
+      return '正文内容已生成并回填。';
+    }
+
+    function renderSelectOptions() {
+      var siteHtml = ['<option value="0">默认站点</option>'];
+      layui.each(siteOptions || [], function (_, item) {
+        siteHtml.push('<option value="' + Number(item.id || 0) + '">' + escapeHtml(item.site_name || '-') + '</option>');
+      });
+      $('#LAY-news-article-site').html(siteHtml.join(''));
+
+      var channelHtml = ['<option value="0">请选择栏目</option>'];
+      layui.each(channelOptions || [], function (_, item) {
+        channelHtml.push('<option value="' + Number(item.id || 0) + '">' + escapeHtml(item.name || '') + '</option>');
+      });
+      $('#LAY-news-article-channel').html(channelHtml.join(''));
+
+      var templateHtml = ['<option value="0">默认模板</option>'];
+      layui.each(templateOptions || [], function (_, item) {
+        var title = item.name || item.identifier || ('模板 #' + Number(item.id || 0));
+        templateHtml.push('<option value="' + Number(item.id || 0) + '">' + escapeHtml(title) + '</option>');
+      });
+      $('#LAY-news-article-template').html(templateHtml.join(''));
+      form.render('select');
+    }
+
+    function initUploader() {
+      uploadflow.bindButton({
+        elem: '#LAY-news-article-cover-upload',
+        scene: 'image',
+        acceptMime: 'image/*',
+        done: function (res) {
+          if (res.code !== 200) {
+            layer.msg(res.msg || '上传失败');
+            return;
+          }
+
+          var url = res.data && res.data.url ? res.data.url : '';
+          $('#LAY-news-article-cover-input').val(url);
+          renderCover(url);
+          layer.msg(res.msg || '上传成功');
+        },
+        fail: function () {
+          layer.msg('上传请求失败');
+        }
+      });
+    }
+
+    function initDate() {
+      laydate.render({
+        elem: '#LAY-news-article-publish-time',
+        type: 'datetime'
+      });
+
+      laydate.render({
+        elem: '#LAY-news-article-expire-time',
+        type: 'datetime'
+      });
+    }
+
+    function initEditor(html) {
+      if (articleEditor && typeof articleEditor.destroy === 'function') {
+        articleEditor.destroy();
+      }
+
+      wangeditor.create({
+        editorSelector: '#LAY-news-article-editor',
+        toolbarSelector: '#LAY-news-article-toolbar',
+        hiddenElem: '#LAY-news-article-content',
+        html: html || '',
+        placeholder: '请输入文章正文内容',
+        uploadUrl: '/admin/upload/image',
+        videoUploadUrl: '/admin/upload/video',
+        onReady: function (instance) {
+          articleEditor = instance;
+        },
+        onError: function () {
+          articleEditor = null;
+        }
+      });
+    }
+
+    function renderCover(url) {
+      var preview = $('#LAY-news-article-cover-preview');
+      if (!url) {
+        preview.html('<span class="news-article-cover-empty">暂无封面</span>');
+        return;
+      }
+
+      preview.html('<img src="' + escapeHtml(url) + '" alt="cover">');
+    }
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    window.syncNewsArticleEditor = function () {
+      syncEditorContent();
+    };
+  });
+  </script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {include file="common/head"}
+</head>
+<body>
+  <div class="layui-fluid" style="padding: 20px;">
+    <form class="layui-form" lay-filter="LAY-dict-data-form">
+      <div class="layui-form-item">
+        <label class="layui-form-label">字典类型</label>
+        <div class="layui-input-block">
+          <input type="text" name="dict_type" id="LAY-dict-type-input" lay-verify="required" readonly class="layui-input">
+        </div>
+      </div>
+
+      <div class="layui-form-item">
+        <label class="layui-form-label">字典标签</label>
+        <div class="layui-input-block">
+          <input type="text" name="label" lay-verify="required" autocomplete="off" placeholder="请输入字典标签" class="layui-input">
+        </div>
+      </div>
+
+      <div class="layui-form-item">
+        <label class="layui-form-label">字典键值</label>
+        <div class="layui-input-block">
+          <input type="text" name="value" lay-verify="required" autocomplete="off" placeholder="请输入字典键值" class="layui-input">
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">排序</label>
+            <div class="layui-input-block">
+              <input type="number" name="sort" lay-verify="required|number" autocomplete="off" placeholder="请输入排序值" class="layui-input">
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">颜色</label>
+            <div class="layui-input-block">
+              <select name="color_type">
+                <option value="">默认</option>
+                <option value="green">绿色</option>
+                <option value="blue">蓝色</option>
+                <option value="orange">橙色</option>
+                <option value="red">红色</option>
+                <option value="cyan">青色</option>
+                <option value="black">黑色</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">状态</label>
+            <div class="layui-input-block">
+              <select name="status">
+                <option value="0">正常</option>
+                <option value="1">停用</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item">
+        <label class="layui-form-label">CSS 类</label>
+        <div class="layui-input-block">
+          <input type="text" name="css_class" autocomplete="off" placeholder="请输入自定义 CSS 类名" class="layui-input">
+        </div>
+      </div>
+
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">备注</label>
+        <div class="layui-input-block">
+          <textarea name="remark" placeholder="请输入备注" class="layui-textarea"></textarea>
+        </div>
+      </div>
+
+      <div class="layui-hide">
+        <button type="submit" class="layui-btn" lay-submit lay-filter="LAY-dict-data-submit" id="LAY-dict-data-submit">提交</button>
+      </div>
+    </form>
+  </div>
+
+  {include file="common/foot"}
+  <script>
+  layui.config({
+    base: '/app/admin/'
+  }).use(['index', 'form', 'layer'], function () {
+    var $ = layui.$;
+    var form = layui.form;
+    var layer = layui.layer;
+    var id = Number('{$id|default=0}');
+    var dictType = '{$dictType|default=""}';
+
+    $('#LAY-dict-type-input').val(dictType);
+
+    if (id > 0) {
+      $.get('/admin/dict_data/detail', {id: id}, function (res) {
+        if (res.code !== 200) {
+          layer.msg(res.msg || '读取字典数据失败');
+          return;
+        }
+
+        form.val('LAY-dict-data-form', res.data || {});
+      }, 'json').fail(function () {
+        layer.msg('读取字典数据失败');
+      });
+    } else {
+      form.val('LAY-dict-data-form', {
+        dict_type: dictType,
+        sort: 0,
+        status: 0,
+        color_type: ''
+      });
+    }
+  });
+  </script>
+</body>
+</html>

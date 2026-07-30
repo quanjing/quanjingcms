@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="">
+<head>
+  {include file="common/head"}
+  <style>
+    .user-table-card {
+      height: calc(100vh - 105px);
+    }
+
+    .user-table-card .layui-card-body {
+      height: 100%;
+      box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+  <div class="layui-fluid">
+    <div class="layui-card">
+      <div class="layui-card-body">
+        <form class="layui-form layui-form-pane" lay-filter="user-search-form">
+          <div class="layui-row layui-col-space12">
+            <div class="layui-col-md3">
+              <label class="layui-form-label">关键词</label>
+              <div class="layui-input-block">
+                <input type="text" name="keyword" placeholder="用户名 / 昵称 / 手机号 / 邮箱" autocomplete="off" class="layui-input">
+              </div>
+            </div>
+            <div class="layui-col-md3">
+              <label class="layui-form-label">状态</label>
+              <div class="layui-input-block">
+                <select name="status">
+                  <option value="">全部</option>
+                  <option value="0">正常</option>
+                  <option value="1">停用</option>
+                </select>
+              </div>
+            </div>
+            <div class="layui-col-md3">
+              <button class="layui-btn" lay-submit lay-filter="user-search-submit">查询</button>
+              <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="layui-card user-table-card">
+      <div class="layui-card-body">
+        <table id="LAY-admin-user-table" lay-filter="LAY-admin-user-table"></table>
+      </div>
+    </div>
+  </div>
+
+  <script type="text/html" id="LAY-admin-user-toolbar">
+    <div class="layui-btn-container">
+      {if admin_has_button_permission('sys.user.add')}
+      <button class="layui-btn layui-btn-sm" lay-event="add">新增用户</button>
+      {/if}
+    </div>
+  </script>
+
+  <script type="text/html" id="LAY-admin-user-bar">
+    {if admin_has_button_permission('sys.user.edit')}
+    <a class="layui-btn layui-btn-xs" lay-event="edit">编辑</a>
+    {/if}
+    {if admin_has_button_permission('sys.user.delete')}
+    <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
+    {/if}
+  </script>
+
+  <script type="text/html" id="LAY-admin-user-status">
+    {{# if(d.status == 0){ }}
+    <span class="layui-badge layui-bg-green">正常</span>
+    {{# } else { }}
+    <span class="layui-badge">停用</span>
+    {{# } }}
+  </script>
+
+  <script type="text/html" id="LAY-admin-user-sex">
+    {{# if(d.sex == 1){ }}
+    男
+    {{# } else if(d.sex == 2) { }}
+    女
+    {{# } else { }}
+    未知
+    {{# } }}
+  </script>
+
+  <script type="text/html" id="LAY-admin-user-avatar">
+    {{# if(d.avatar){ }}
+    <img
+      src="{{ d.avatar }}"
+      alt="avatar"
+      class="js-avatar-preview"
+      data-src="{{ d.avatar }}"
+      data-name="{{ d.username }}"
+      style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; cursor: pointer;"
+    >
+    {{# } else { }}
+    <span style="color: #999;">暂无</span>
+    {{# } }}
+  </script>
+
+  {include file="common/foot"}
+  <script>
+  layui.config({
+    base: '/app/admin/'
+  }).use(['index', 'table', 'form', 'layer', 'imageViewer'], function () {
+    var $ = layui.$;
+    var table = layui.table;
+    var form = layui.form;
+    var layer = layui.layer;
+    var imageViewer = layui.imageViewer;
+
+    table.render({
+      elem: '#LAY-admin-user-table',
+      id: 'LAY-admin-user-table',
+      url: '/admin/user/page',
+      method: 'get',
+      response: {
+        statusCode: 200
+      },
+      page: true,
+      limit: 20,
+      toolbar: '#LAY-admin-user-toolbar',
+      height: 'full-125',
+      cols: [[
+        {field: 'id', title: 'ID', width: 80, sort: true},
+        {field: 'username', title: '用户名', minWidth: 140},
+        {field: 'nickname', title: '昵称', minWidth: 140},
+        {field: 'role_names', title: '角色', minWidth: 180},
+        {field: 'avatar', title: '头像', width: 90, align: 'center', templet: '#LAY-admin-user-avatar'},
+        {field: 'mobile', title: '手机号', width: 140},
+        {field: 'email', title: '邮箱', minWidth: 200},
+        {field: 'sex', title: '性别', width: 80, templet: '#LAY-admin-user-sex'},
+        {field: 'status', title: '状态', width: 90, templet: '#LAY-admin-user-status', align: 'center'},
+        {field: 'login_ip', title: '最后登录IP', width: 150},
+        {field: 'login_date', title: '最后登录时间', width: 180},
+        {field: 'create_time', title: '创建时间', width: 180},
+        {title: '操作', width: 150, fixed: 'right', align: 'center', toolbar: '#LAY-admin-user-bar'}
+      ]],
+      done: function () {
+        $('#LAY-admin-user-table').next('.layui-table-view')
+          .find('.js-avatar-preview')
+          .off('click.avatarPreview')
+          .on('click.avatarPreview', function () {
+            imageViewer.openFrom('#LAY-admin-user-table + .layui-table-view .js-avatar-preview', this);
+          });
+      }
+    });
+
+    form.on('submit(user-search-submit)', function (data) {
+      table.reload('LAY-admin-user-table', {
+        where: data.field,
+        page: {curr: 1}
+      });
+      return false;
+    });
+
+    table.on('toolbar(LAY-admin-user-table)', function (obj) {
+      if (obj.event === 'add') {
+        openForm(0);
+      }
+    });
+
+    table.on('tool(LAY-admin-user-table)', function (obj) {
+      if (obj.event === 'edit') {
+        openForm(obj.data.id);
+        return;
+      }
+
+      if (obj.event === 'del') {
+        layer.confirm('确定删除该用户吗？', function (index) {
+          $.post('/admin/user/delete', {id: obj.data.id}, function (res) {
+            if (res.code !== 200) {
+              layer.msg(res.msg || '删除失败');
+              return;
+            }
+
+            layer.msg(res.msg || '删除成功');
+            table.reload('LAY-admin-user-table');
+          }, 'json').fail(function () {
+            layer.msg('删除请求失败');
+          });
+
+          layer.close(index);
+        });
+      }
+    });
+
+    function openForm(id) {
+      var url = '/admin/user/form';
+      var title = '新增用户';
+
+      if (id > 0) {
+        url += '?id=' + id;
+        title = '编辑用户';
+      }
+
+      layer.open({
+        type: 2,
+        title: title,
+        content: url,
+        area: ['860px', '760px'],
+        maxmin: true,
+        btn: ['保存', '取消'],
+        yes: function (index, layero) {
+          var iframeWindow = window['layui-layer-iframe' + index];
+          var submit = layero.find('iframe').contents().find('#LAY-user-submit');
+
+          iframeWindow.layui.form.on('submit(LAY-user-submit)', function (formData) {
+            var requestUrl = id > 0 ? '/admin/user/update?id=' + id : '/admin/user/save';
+
+            if (typeof iframeWindow.getSelectedRoleIds === 'function') {
+              formData.field.role_ids = iframeWindow.getSelectedRoleIds().join(',');
+            }
+
+            $.post(requestUrl, formData.field, function (res) {
+              if (res.code !== 200) {
+                layer.msg(res.msg || '保存失败');
+                return;
+              }
+
+              layer.msg(res.msg || '保存成功');
+              table.reload('LAY-admin-user-table');
+              layer.close(index);
+            }, 'json').fail(function () {
+              layer.msg('保存请求失败');
+            });
+
+            return false;
+          });
+
+          submit.trigger('click');
+        }
+      });
+    }
+  });
+  </script>
+</body>
+</html>

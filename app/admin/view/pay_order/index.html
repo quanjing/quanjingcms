@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {include file="common/head"}
+  <style>
+    .pay-order-page {
+      padding: 16px;
+    }
+
+    .pay-order-table-card {
+      height: calc(100vh - 105px);
+    }
+
+    .pay-order-table-card .layui-card-body {
+      height: 100%;
+      box-sizing: border-box;
+    }
+
+    .pay-order-detail {
+      padding: 16px;
+    }
+
+    .pay-order-detail pre {
+      margin: 0;
+      padding: 12px;
+      background: #f7f7f7;
+      border-radius: 6px;
+      overflow: auto;
+      max-height: 220px;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <div class="layui-fluid pay-order-page">
+    <div class="layui-card">
+      <div class="layui-card-body">
+        <form class="layui-form layui-form-pane" lay-filter="pay-order-search-form">
+          <div class="layui-row layui-col-space12">
+            <div class="layui-col-md3">
+              <label class="layui-form-label">关键词</label>
+              <div class="layui-input-block">
+                <input type="text" name="keyword" placeholder="商户单号 / 平台单号 / 标题 / 付款人" autocomplete="off" class="layui-input">
+              </div>
+            </div>
+            <div class="layui-col-md2">
+              <label class="layui-form-label">支付渠道</label>
+              <div class="layui-input-block">
+                <select name="driver">
+                  <option value="">全部</option>
+                  <option value="wechat">微信支付</option>
+                  <option value="alipay">支付宝</option>
+                </select>
+              </div>
+            </div>
+            <div class="layui-col-md2">
+              <label class="layui-form-label">订单状态</label>
+              <div class="layui-input-block">
+                <select name="status">
+                  <option value="">全部</option>
+                  <option value="0">待支付</option>
+                  <option value="1">已支付</option>
+                  <option value="2">已退款</option>
+                  <option value="3">已关闭</option>
+                  <option value="4">失败</option>
+                </select>
+              </div>
+            </div>
+            <div class="layui-col-md2">
+              <label class="layui-form-label">业务类型</label>
+              <div class="layui-input-block">
+                <input type="text" name="business_type" placeholder="business_type" autocomplete="off" class="layui-input">
+              </div>
+            </div>
+            <div class="layui-col-md3">
+              <label class="layui-form-label">开始日期</label>
+              <div class="layui-input-block">
+                <input type="text" name="date_start" id="pay-order-date-start" placeholder="YYYY-MM-DD" autocomplete="off" class="layui-input">
+              </div>
+            </div>
+            <div class="layui-col-md3">
+              <label class="layui-form-label">结束日期</label>
+              <div class="layui-input-block">
+                <input type="text" name="date_end" id="pay-order-date-end" placeholder="YYYY-MM-DD" autocomplete="off" class="layui-input">
+              </div>
+            </div>
+            <div class="layui-col-md3">
+              <button class="layui-btn" lay-submit lay-filter="pay-order-search-submit">查询</button>
+              <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="layui-card pay-order-table-card">
+      <div class="layui-card-body">
+        <table id="LAY-admin-pay-order-table" lay-filter="LAY-admin-pay-order-table"></table>
+      </div>
+    </div>
+  </div>
+
+  <script type="text/html" id="LAY-admin-pay-order-bar">
+    <a class="layui-btn layui-btn-normal layui-btn-xs" lay-event="detail">详情</a>
+    {if admin_has_button_permission('sys.pay_order.sync')}
+    <a class="layui-btn layui-btn-xs" lay-event="sync">同步</a>
+    {/if}
+    {if admin_has_button_permission('sys.pay_order.close')}
+    {{# if(d.status == 0){ }}
+    <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="close">关闭</a>
+    {{# } }}
+    {/if}
+  </script>
+
+  <script type="text/html" id="LAY-admin-pay-order-driver">
+    {{# if(d.driver === 'wechat'){ }}
+    <span class="layui-badge layui-bg-green">微信</span>
+    {{# } else if(d.driver === 'alipay') { }}
+    <span class="layui-badge layui-bg-blue">支付宝</span>
+    {{# } else { }}
+    <span class="layui-badge layui-bg-gray">{{ d.driver || '-' }}</span>
+    {{# } }}
+  </script>
+
+  <script type="text/html" id="LAY-admin-pay-order-status">
+    {{# if(d.status == 1){ }}
+    <span class="layui-badge layui-bg-green">已支付</span>
+    {{# } else if(d.status == 2) { }}
+    <span class="layui-badge layui-bg-orange">已退款</span>
+    {{# } else if(d.status == 3) { }}
+    <span class="layui-badge">已关闭</span>
+    {{# } else if(d.status == 4) { }}
+    <span class="layui-badge layui-bg-red">失败</span>
+    {{# } else { }}
+    <span class="layui-badge layui-bg-blue">待支付</span>
+    {{# } }}
+  </script>
+
+  {include file="common/foot"}
+  <script>
+  layui.config({
+    base: '/app/admin/'
+  }).use(['index', 'table', 'form', 'layer', 'laydate'], function () {
+    var $ = layui.$;
+    var table = layui.table;
+    var form = layui.form;
+    var layer = layui.layer;
+    var laydate = layui.laydate;
+    var tableId = 'LAY-admin-pay-order-table';
+
+    laydate.render({elem: '#pay-order-date-start', type: 'date'});
+    laydate.render({elem: '#pay-order-date-end', type: 'date'});
+
+    table.render({
+      elem: '#' + tableId,
+      id: tableId,
+      url: '/admin/pay_order/page',
+      method: 'get',
+      response: {
+        statusCode: 200
+      },
+      page: true,
+      limit: 20,
+      height: 'full-125',
+      cols: [[
+        {field: 'id', title: 'ID', width: 80, sort: true},
+        {field: 'driver', title: '渠道', width: 90, align: 'center', templet: '#LAY-admin-pay-order-driver'},
+        {field: 'method', title: '方式', width: 90, align: 'center'},
+        {field: 'out_trade_no', title: '商户单号', minWidth: 180},
+        {field: 'trade_no', title: '平台单号', minWidth: 180},
+        {field: 'subject', title: '支付标题', minWidth: 160},
+        {field: 'amount', title: '支付金额', width: 100, align: 'right'},
+        {field: 'refund_amount', title: '退款金额', width: 100, align: 'right'},
+        {field: 'status', title: '状态', width: 90, align: 'center', templet: '#LAY-admin-pay-order-status'},
+        {field: 'payer_name', title: '付款人', width: 120},
+        {field: 'business_type', title: '业务类型', width: 120},
+        {field: 'business_id', title: '业务ID', width: 120},
+        {field: 'paid_time', title: '支付时间', width: 170},
+        {field: 'create_time', title: '创建时间', width: 170},
+        {title: '操作', width: 180, fixed: 'right', align: 'center', toolbar: '#LAY-admin-pay-order-bar'}
+      ]]
+    });
+
+    form.on('submit(pay-order-search-submit)', function (data) {
+      table.reload(tableId, {
+        where: data.field,
+        page: {curr: 1}
+      });
+      return false;
+    });
+
+    table.on('tool(' + tableId + ')', function (obj) {
+      if (obj.event === 'detail') {
+        openDetail(obj.data.id);
+        return;
+      }
+
+      if (obj.event === 'sync') {
+        submitAction('/admin/pay_order/sync', obj.data.id, '确认同步该支付订单状态吗？');
+        return;
+      }
+
+      if (obj.event === 'close') {
+        submitAction('/admin/pay_order/close', obj.data.id, '确认关闭该支付订单吗？');
+      }
+    });
+
+    function submitAction(url, id, message) {
+      layer.confirm(message, function (index) {
+        $.post(url, {id: id}, function (res) {
+          if (res.code !== 200) {
+            layer.msg(res.msg || '操作失败');
+            return;
+          }
+
+          layer.msg(res.msg || '操作成功');
+          table.reload(tableId);
+        }, 'json').fail(function () {
+          layer.msg('请求失败');
+        });
+
+        layer.close(index);
+      });
+    }
+
+    function openDetail(id) {
+      $.get('/admin/pay_order/detail', {id: id}, function (res) {
+        if (res.code !== 200) {
+          layer.msg(res.msg || '加载详情失败');
+          return;
+        }
+
+        var data = res.data || {};
+        var html = [
+          '<div class="pay-order-detail">',
+          '<table class="layui-table">',
+          '<colgroup><col width="140"><col></colgroup>',
+          '<tbody>',
+          row('商户单号', data.out_trade_no),
+          row('平台单号', data.trade_no),
+          row('支付渠道', data.driver),
+          row('支付方式', data.method),
+          row('支付标题', data.subject),
+          row('支付描述', data.description),
+          row('支付金额', data.amount),
+          row('退款金额', data.refund_amount),
+          row('订单状态', data.status_text),
+          row('付款人', (data.payer_name || '-') + ' / ' + (data.payer_type || '-')),
+          row('业务标识', (data.business_type || '-') + ' / ' + (data.business_id || '-')),
+          row('来源应用', data.source_app),
+          row('创建时间', data.create_time),
+          row('支付时间', data.paid_time),
+          row('退款时间', data.refund_time),
+          row('通知时间', data.notify_time),
+          row('最后错误', data.last_error),
+          '</tbody>',
+          '</table>',
+          block('渠道请求', data.channel_request_json),
+          block('渠道响应', data.channel_response_json),
+          block('通知报文', data.notify_payload_json),
+          block('扩展信息', data.extra_json),
+          '</div>'
+        ].join('');
+
+        layer.open({
+          type: 1,
+          title: '支付订单详情',
+          area: ['920px', '760px'],
+          shadeClose: true,
+          content: html
+        });
+      }, 'json').fail(function () {
+        layer.msg('加载详情失败');
+      });
+    }
+
+    function row(label, value) {
+      return '<tr><td>' + escapeHtml(label) + '</td><td>' + escapeHtml(value || '-') + '</td></tr>';
+    }
+
+    function block(title, value) {
+      return '<div class="layui-card"><div class="layui-card-header">' + escapeHtml(title) + '</div><div class="layui-card-body"><pre>' + escapeHtml(value || '') + '</pre></div></div>';
+    }
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  });
+  </script>
+</body>
+</html>

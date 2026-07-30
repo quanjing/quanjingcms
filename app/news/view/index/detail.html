@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{$article.title} · {news:site field='site_name' default='全景CMS' /}</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        /* ===== 全局重置 & 基础（与首页/列表页保持一致） ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+            line-height: 1.6;
+            scroll-behavior: smooth;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+        ul {
+            list-style: none;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ===== 顶部导航（完全复用） ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 999;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+            transition: box-shadow 0.3s;
+            height: 72px;
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar.scrolled {
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+        }
+
+        .navbar .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e293b;
+            flex-shrink: 0;
+        }
+
+        .logo i {
+            font-size: 30px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .site-logo-image {
+            width: 100px;
+            object-fit: contain;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .image .site-logo-image {
+            width: 120px;
+            height: 120px;
+        }
+
+        .logo span {
+            background: linear-gradient(135deg, #1e293b, #475569);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-menu a {
+            padding: 8px 18px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #334155;
+            transition: all 0.25s;
+            position: relative;
+        }
+
+        .nav-menu a:hover,
+        .nav-menu a.active {
+            color: #2563eb;
+        }
+
+        .nav-menu a.active {
+            font-weight: 600;
+        }
+
+        .nav-menu a:hover::after,
+        .nav-menu a.active::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 3px;
+            border-radius: 4px;
+            background: #2563eb;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .btn-outline {
+            padding: 8px 22px;
+            border-radius: 40px;
+            border: 1.5px solid #e2e8f0;
+            background: transparent;
+            font-size: 14px;
+            font-weight: 500;
+            color: #334155;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .btn-outline:hover {
+            border-color: #2563eb;
+            color: #2563eb;
+            background: rgba(37, 99, 235, 0.04);
+        }
+
+        .btn-primary {
+            padding: 8px 24px;
+            border-radius: 40px;
+            border: none;
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 26px;
+            color: #1e293b;
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+
+        /* ===== 页面标题区（面包屑） ===== */
+        .page-header {
+            margin-top: 72px;
+            padding: 32px 0 24px;
+            background: #fff;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .page-header .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .breadcrumb a {
+            color: #2563eb;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .breadcrumb a:hover {
+            color: #1d4ed8;
+        }
+
+        .breadcrumb .sep {
+            color: #94a3b8;
+        }
+
+        .breadcrumb .current {
+            color: #0f172a;
+            font-weight: 500;
+        }
+
+        /* ===== 详情主布局 ===== */
+        .detail-page {
+            padding: 48px 0 72px;
+        }
+
+        .detail-page .container {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 48px;
+        }
+
+        /* ===== 左侧：文章详情 ===== */
+        .article-detail {
+            background: #fff;
+            border-radius: 16px;
+            padding: 40px 44px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+            border: 1px solid #f1f5f9;
+        }
+
+        .article-detail .article-header {
+            margin-bottom: 28px;
+        }
+
+        .article-detail .article-header .meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px 20px;
+            font-size: 14px;
+            color: #94a3b8;
+            margin-bottom: 12px;
+        }
+
+        .article-detail .article-header .meta .tag {
+            background: #dbeafe;
+            color: #2563eb;
+            padding: 0 16px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 13px;
+            line-height: 28px;
+        }
+
+        .article-detail .article-header .meta .tag.hot {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .article-detail .article-header h1 {
+            font-size: 34px;
+            font-weight: 700;
+            line-height: 1.3;
+            color: #0f172a;
+            margin-bottom: 16px;
+            letter-spacing: -0.3px;
+        }
+
+        .article-detail .article-header .author-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-size: 14px;
+            color: #64748b;
+            padding-top: 14px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .article-detail .article-header .author-info .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #475569;
+            font-size: 16px;
+        }
+
+        .article-detail .article-header .author-info .name {
+            font-weight: 500;
+            color: #0f172a;
+        }
+
+        .article-detail .article-header .author-info .date {
+            margin-left: auto;
+        }
+
+        /* 正文内容 */
+        .article-content {
+            font-size: 16px;
+            line-height: 1.8;
+            color: #1e293b;
+        }
+
+        .article-content p {
+            margin-bottom: 20px;
+        }
+
+        .article-content h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 36px 0 16px;
+            color: #0f172a;
+        }
+
+        .article-content h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 28px 0 12px;
+            color: #0f172a;
+        }
+
+        .article-content blockquote {
+            border-left: 4px solid #2563eb;
+            padding: 16px 24px;
+            margin: 24px 0;
+            background: #f8fafc;
+            border-radius: 0 8px 8px 0;
+            color: #334155;
+            font-style: italic;
+        }
+
+        .article-content ul,
+        .article-content ol {
+            margin: 16px 0 20px 24px;
+        }
+
+        .article-content ul li,
+        .article-content ol li {
+            margin-bottom: 8px;
+        }
+
+        .article-content img {
+            max-width: 100%;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .article-content .code-block {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 20px 24px;
+            border-radius: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        /* 文章底部标签 */
+        .article-footer {
+            margin-top: 36px;
+            padding-top: 24px;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .article-footer .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .article-footer .tags a {
+            padding: 4px 16px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #475569;
+            background: #f1f5f9;
+            transition: all 0.25s;
+        }
+
+        .article-footer .tags a:hover {
+            background: #2563eb;
+            color: #fff;
+        }
+
+        .article-footer .share {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .article-footer .share span {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-right: 4px;
+        }
+
+        .article-footer .share a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            color: #64748b;
+            transition: all 0.25s;
+        }
+
+        .article-footer .share a:hover {
+            background: #2563eb;
+            color: #fff;
+        }
+
+        /* ===== 相关推荐 ===== */
+        .related-articles {
+            margin-top: 48px;
+            padding-top: 32px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .related-articles h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .related-articles h3 i {
+            color: #2563eb;
+        }
+
+        .related-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .related-item {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 18px 16px;
+            border: 1px solid #f1f5f9;
+            transition: all 0.3s;
+        }
+
+        .related-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+            border-color: #2563eb30;
+        }
+
+        .related-item .tag-sm {
+            font-size: 12px;
+            font-weight: 600;
+            color: #2563eb;
+            background: #dbeafe;
+            padding: 0 12px;
+            border-radius: 40px;
+            line-height: 22px;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        .related-item h4 {
+            font-size: 15px;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 6px;
+        }
+
+        .related-item h4 a:hover {
+            color: #2563eb;
+        }
+
+        .related-item .date {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        /* ===== 评论区域 ===== */
+        .comments-section {
+            margin-top: 48px;
+            padding-top: 32px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .comments-section h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .comments-section h3 i {
+            color: #2563eb;
+        }
+
+        .comment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .comment-item {
+            display: flex;
+            gap: 16px;
+        }
+
+        .comment-item .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .comment-item .avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .comment-item .comment-body {
+            flex: 1;
+        }
+
+        .comment-item .comment-body .name {
+            font-weight: 600;
+            font-size: 15px;
+            color: #0f172a;
+        }
+
+        .comment-item .comment-body .time {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-left: 12px;
+        }
+
+        .comment-item .comment-body .text {
+            margin-top: 4px;
+            font-size: 15px;
+            color: #334155;
+        }
+
+        .comment-item .comment-body .actions {
+            margin-top: 6px;
+            display: flex;
+            gap: 16px;
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .comment-item .comment-body .actions a {
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .comment-item .comment-body .actions a:hover {
+            color: #2563eb;
+        }
+
+        .comment-item .comment-body .reply {
+            margin-top: 12px;
+            padding-left: 20px;
+            border-left: 2px solid #e2e8f0;
+        }
+
+        .comment-empty,
+        .comment-closed {
+            padding: 22px;
+            border-radius: 12px;
+            background: #f8fafc;
+            color: #64748b;
+            text-align: center;
+            border: 1px dashed #cbd5e1;
+        }
+
+        /* 评论表单 */
+        .comment-form {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 28px 32px;
+            border: 1px solid #f1f5f9;
+        }
+
+        .comment-form h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .comment-form .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .comment-form .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .comment-form .form-group label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #334155;
+        }
+
+        .comment-form .form-group input,
+        .comment-form .form-group textarea {
+            padding: 10px 14px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+            background: #fff;
+            outline: none;
+        }
+
+        .comment-form .form-group input:focus,
+        .comment-form .form-group textarea:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.06);
+        }
+
+        .comment-form .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .comment-form .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 8px;
+        }
+
+        .comment-form .btn-submit {
+            padding: 10px 36px;
+            border: none;
+            border-radius: 40px;
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        .comment-form .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+        }
+
+        /* ===== 右侧边栏（与列表页相似，微调） ===== */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .sidebar-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 24px 22px;
+            border: 1px solid #f1f5f9;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .sidebar-card .card-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-card .card-title i {
+            color: #2563eb;
+        }
+
+        /* 热门文章 (侧边栏) */
+        .hot-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .hot-list li:last-child {
+            border-bottom: none;
+        }
+
+        .hot-list .rank {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        .hot-list .rank.top1 {
+            background: #2563eb;
+            color: #fff;
+        }
+
+        .hot-list .rank.top2 {
+            background: #4f46e5;
+            color: #fff;
+        }
+
+        .hot-list .rank.top3 {
+            background: #7c3aed;
+            color: #fff;
+        }
+
+        .hot-list .hot-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: #0f172a;
+            line-height: 1.4;
+            transition: color 0.2s;
+        }
+
+        .hot-list .hot-title:hover {
+            color: #2563eb;
+        }
+
+        .hot-list .hot-meta {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+
+        /* ===== 底部（与首页一致） ===== */
+        .footer {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 60px 0 32px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 48px;
+            margin-bottom: 40px;
+        }
+
+        .footer-brand h3 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer-brand h3 i {
+            color: #60a5fa;
+        }
+
+        .footer-brand h3 .site-logo-image {
+            width: 100px;
+        }
+
+        .footer-brand p {
+            color: #94a3b8;
+            font-size: 14px;
+            max-width: 300px;
+        }
+
+        .footer-col h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #f1f5f9;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #94a3b8;
+            transition: all 0.2s;
+            cursor: default;
+        }
+
+        .footer-col ul li:hover {
+            color: #e2e8f0;
+        }
+
+        .footer-col ul li i {
+            margin-right: 8px;
+            width: 18px;
+            color: #60a5fa;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            padding-top: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .footer-bottom .socials {
+            display: flex;
+            gap: 16px;
+        }
+
+        .footer-bottom .socials a {
+            color: #64748b;
+            transition: all 0.3s;
+            font-size: 18px;
+        }
+
+        .footer-bottom .socials a:hover {
+            color: #e2e8f0;
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 1024px) {
+            .detail-page .container {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .sidebar {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 28px;
+            }
+
+        }
+
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 72px;
+                left: 0;
+                right: 0;
+                background: rgba(255, 255, 255, 0.98);
+                backdrop-filter: blur(16px);
+                flex-direction: column;
+                padding: 20px 24px;
+                border-bottom: 1px solid #e2e8f0;
+                gap: 4px;
+                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06);
+            }
+
+            .nav-menu.open {
+                display: flex;
+            }
+
+            .nav-menu a {
+                padding: 12px 18px;
+                width: 100%;
+                border-radius: 12px;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .nav-actions .btn-outline {
+                display: none;
+            }
+
+            .article-detail {
+                padding: 24px 20px;
+            }
+
+            .article-detail .article-header h1 {
+                font-size: 26px;
+            }
+
+            .sidebar {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+
+            .comment-form .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .comment-form {
+                padding: 20px 18px;
+            }
+
+            .related-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .page-header {
+                padding: 24px 0 16px;
+            }
+
+            .article-detail .article-header h1 {
+                font-size: 22px;
+            }
+
+            .article-content {
+                font-size: 15px;
+            }
+
+            .related-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .article-footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    {include file="common/site_header"}
+
+    <!-- ==================== 页面标题区（面包屑） ==================== -->
+    <section class="page-header">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="#"><i class="fas fa-home"></i> 首页</a>
+                <span class="sep">/</span>
+                <a href="{if !empty($navNews.url)}{$navNews.url}{else /}/news-list{/if}">新闻资讯</a>
+                <span class="sep">/</span>
+                <span class="current">{$article.title}</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 详情主内容 ==================== -->
+    <section class="detail-page">
+        <div class="container">
+
+            <!-- ===== 左侧：文章详情 ===== -->
+            <div class="article-detail">
+
+                <!-- 文章头部 -->
+                <div class="article-header">
+                    <div class="meta">
+                        <span class="tag">{$article.channel_name}</span>
+                        <span><i class="far fa-calendar-alt"></i> {$article.publish_date}</span>
+                        <span><i class="far fa-eye"></i> {$article.view_count|default=0}</span>
+                        <span><i class="far fa-clock"></i> 阅读约 5 分钟</span>
+                    </div>
+                    <h1>{$article.title}</h1>
+                    <div class="author-info">
+                        <div class="avatar">管</div>
+                        <span class="name">{$article.author|default='管理员'}</span>
+                        <span>· 内容编辑</span>
+                        <span class="date"><i class="far fa-calendar-alt"></i> {$article.publish_date}</span>
+                    </div>
+                </div>
+                <!-- 文章正文 -->
+                <div class="article-content">
+                    {if !empty($article.summary)}<blockquote>{$article.summary}</blockquote>{/if}
+                    {$article.content|raw}
+                </div>
+                <!-- 文章底部：标签 + 分享 -->
+                <div class="article-footer">
+                    <div class="tags">
+                        <a href="#">AI</a>
+                        <a href="#">CMS</a>
+                        <a href="#">产品更新</a>
+                        <a href="#">V5.0</a>
+                        <a href="#">内容创作</a>
+                    </div>
+                    <div class="share">
+                        <span>分享到：</span>
+                        <a href="#" aria-label="微信"><i class="fab fa-weixin"></i></a>
+                        <a href="#" aria-label="微博"><i class="fab fa-weibo"></i></a>
+                        <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+
+                <!-- ===== 相关推荐 ===== -->
+                <div class="related-articles">
+                    <h3><i class="fas fa-book-open"></i> 相关文章推荐</h3>
+                    <div class="related-grid">
+                        {news:article related="1" limit="4" id="related"}
+                        <div class="related-item">
+                            <span class="tag-sm">{$related.channel_name}</span>
+                            <h4><a href="{$related.url}">{$related.title}</a></h4>
+                            <div class="date">{$related.publish_date}</div>
+                        </div>
+                        {/news:article}
+                    </div>                </div>
+
+                <!-- ===== 评论区域 ===== -->
+                <div class="comments-section">
+                    <h3><i class="fas fa-comments"></i> 评论 ({$articleCommentCount|default=0})</h3>
+
+                    <!-- 评论列表 -->
+                    <div class="comment-list">
+                        {volist name="articleComments" id="comment" empty="<div class='comment-empty'>暂无评论，欢迎发表第一条评论。</div>"}
+                        <div class="comment-item">
+                            <div class="avatar">
+                                {if !empty($comment.avatar)}
+                                <img src="{$comment.avatar}" alt="{$comment.nickname}" />
+                                {else /}
+                                {$comment.initial}
+                                {/if}
+                            </div>
+                            <div class="comment-body">
+                                <div>
+                                    <span class="name">{$comment.nickname}</span>
+                                    <span class="time">{$comment.publish_date}</span>
+                                </div>
+                                <div class="text">{$comment.content}</div>
+                                <div class="actions">
+                                    <span><i class="far fa-thumbs-up"></i> 赞 ({$comment.like_count|default=0})</span>
+                                </div>
+                            </div>
+                        </div>
+                        {/volist}
+                    </div>
+
+                    <!-- 评论表单 -->
+                    {if $article.allow_comment == 1}
+                    <div class="comment-form">
+                        <h4>发表评论</h4>
+                        <form id="commentForm" action="/news/index/submitComment" method="post">
+                            <input type="hidden" name="article_id" value="{$article.id}" />
+                            <div class="form-group">
+                                <label for="commentName">姓名</label>
+                                <input type="text" id="commentName" name="nickname" placeholder="请输入姓名" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="commentContent">评论内容</label>
+                                <textarea id="commentContent" name="content" placeholder="请写下您的想法…" required></textarea>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn-submit">提交评论</button>
+                            </div>
+                        </form>
+                    </div>
+                    {else /}
+                    <div class="comment-closed">当前文章未开启评论。</div>
+                    {/if}
+                </div>
+
+            </div>
+
+            <!-- ===== 右侧边栏 ===== -->
+            <div class="sidebar">
+
+                <!-- 热门文章 -->
+                <div class="sidebar-card">
+                    <div class="card-title"><i class="fas fa-fire" style="color:#f97316;"></i> 热门文章</div>
+                    <ul class="hot-list">
+                        {news:count type="article" name="hotArticleCount" /}
+                        {news:hot type="article" limit="5" id="hotArticle"}
+                        <li>
+                            <span class="rank top{$i}">{$i}</span>
+                            <div>
+                                <a href="{$hotArticle.url}" class="hot-title">{$hotArticle.title}</a>
+                                <div class="hot-meta"><i class="far fa-eye"></i> {$hotArticle.view_count|default=0} 阅读</div>
+                            </div>
+                        </li>
+                        {/news:hot}
+                        {if $hotArticleCount eq 0}<li><div><span class="hot-title">暂无热门文章</span></div></li>{/if}
+                    </ul>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    {include file="common/site_footer"}
+
+    <!-- ==================== JavaScript ==================== -->
+    <script>
+        // ===== 导航滚动阴影 =====
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 20);
+        });
+
+        // ===== 移动端菜单切换 =====
+        const menuToggle = document.getElementById('menuToggle');
+        const navMenu = document.getElementById('navMenu');
+        menuToggle.addEventListener('click', () => {
+            navMenu.classList.toggle('open');
+            const icon = menuToggle.querySelector('i');
+            icon.classList.toggle('fa-bars');
+            icon.classList.toggle('fa-times');
+        });
+
+        document.querySelectorAll('.nav-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                navMenu.classList.remove('open');
+                const icon = menuToggle.querySelector('i');
+                icon.classList.add('fa-bars');
+                icon.classList.remove('fa-times');
+            });
+        });
+
+        // ===== 评论表单提交 =====
+        const commentForm = document.getElementById('commentForm');
+        if (commentForm) {
+            commentForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const name = document.getElementById('commentName').value.trim();
+            const content = document.getElementById('commentContent').value.trim();
+            if (!name || !content) {
+                alert('请完整填写姓名和评论内容。');
+                return;
+            }
+
+            const submitBtn = this.querySelector('.btn-submit');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = '提交中...';
+            }
+
+            try {
+                const response = await fetch(this.action, {
+                    method: 'POST',
+                    body: new FormData(this),
+                    credentials: 'same-origin',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                const result = await response.json();
+                alert(result.msg || '评论提交成功');
+                if (String(result.code) === '200') {
+                    if (result.data && result.data.refresh) {
+                        window.location.reload();
+                        return;
+                    }
+                    this.reset();
+                }
+            } catch (error) {
+                alert('评论提交失败，请稍后重试。');
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = '提交评论';
+                }
+            }
+            });
+        }
+
+    </script>
+
+</body>
+</html>

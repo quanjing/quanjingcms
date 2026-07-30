@@ -1,0 +1,51 @@
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <h3>
+                    <img class="site-logo-image" src="{news:site field='site_logo' default='/static/news/system-logo.png' /}" alt="{news:site field='site_name' default='全景CMS' /}" />
+                </h3>
+                <p>{news:site field='remark' default='致力于为企业提供高效、安全、智能的内容管理解决方案，助力数字化转型。' /}</p>
+                <p style="margin-top:12px;color:#64748b;font-size:13px;">
+                    <i class="fas fa-map-pin" style="margin-right:4px;"></i> {news:site field='address' default='中国' /}
+                </p>
+            </div>
+            <div class="footer-col">
+                <h4>导航</h4>
+                <ul>
+                    <li><a href="/"><i class="fas fa-chevron-right"></i>主页</a></li>
+                    <li><a href="{if !empty($navNews.url)}{$navNews.url}{else /}/news-list{/if}"><i class="fas fa-chevron-right"></i>新闻资讯</a></li>
+                    <li><a href="{if !empty($navTestPage.url)}{$navTestPage.url}{else /}/page-test{/if}"><i class="fas fa-chevron-right"></i>单页测试</a></li>
+                    <li><a href="/about"><i class="fas fa-chevron-right"></i>关于我们</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>支持</h4>
+                <ul>
+                    <li><i class="fas fa-chevron-right"></i>帮助中心</li>
+                    <li><i class="fas fa-chevron-right"></i>API 文档</li>
+                    <li><i class="fas fa-chevron-right"></i>常见问题</li>
+                    <li><i class="fas fa-chevron-right"></i>工单系统</li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>关于</h4>
+                <ul>
+                    <li><a href="/about"><i class="fas fa-chevron-right"></i>公司介绍</a></li>
+                    <li><i class="fas fa-chevron-right"></i>加入我们</li>
+                    <li><i class="fas fa-chevron-right"></i>隐私政策</li>
+                    <li><i class="fas fa-chevron-right"></i>服务条款</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 {news:site field='site_name' default='全景CMS' /}. All rights reserved.</span>
+            <div class="socials">
+                <a href="#" aria-label="微信"><i class="fab fa-weixin"></i></a>
+                <a href="#" aria-label="微博"><i class="fab fa-weibo"></i></a>
+                <a href="#" aria-label="GitHub"><i class="fab fa-github"></i></a>
+                <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+            </div>
+        </div>
+    </div>
+</footer>

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {include file="common/head"}
+  <style>
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .system-page {
+      padding: 16px;
+      height: calc(100vh - 0px);
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    .system-card {
+      height: 100%;
+      margin-bottom: 0;
+    }
+
+    .system-card .layui-card-body {
+      display: flex;
+      height: 100%;
+      padding-top: 8px;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    .system-card .layui-tab {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .system-card .layui-tab-title {
+      flex: 0 0 auto;
+    }
+
+    .system-card .layui-tab-content {
+      flex: 1;
+      min-height: 0;
+      padding-right: 0;
+      overflow: hidden;
+    }
+
+    .system-card .layui-tab-item {
+      height: 100%;
+      padding-right: 10px;
+      box-sizing: border-box;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .system-group-desc {
+      margin-bottom: 18px;
+      color: #666;
+      line-height: 1.7;
+    }
+
+    .system-form .layui-form-label {
+      width: 150px;
+    }
+
+    .system-form .layui-input-block {
+      margin-left: 180px;
+    }
+
+    .system-form .layui-textarea {
+      min-height: 96px;
+    }
+
+    .system-form-actions {
+      padding-top: 10px;
+    }
+
+    .system-form-item-hidden {
+      display: none;
+    }
+
+    .system-license-consult {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .system-license-consult img {
+      display: block;
+      width: 120px;
+      height: 120px;
+      border: 1px solid #e2e2e2;
+    }
+
+    .system-license-consult-title {
+      color: #333;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="layui-fluid system-page">
+    <div class="layui-card system-card">
+      <div class="layui-card-body">
+        <div class="layui-tab layui-tab-brief" lay-filter="system-config-tab">
+          <ul class="layui-tab-title">
+            {volist name="configGroups" id="group" key="groupIndex"}
+            <li class="{if $groupIndex == 1}layui-this{/if}">{$group.title}</li>
+            {/volist}
+          </ul>
+          <div class="layui-tab-content">
+            {volist name="configGroups" id="group" key="groupIndex"}
+            <div class="layui-tab-item {if $groupIndex == 1}layui-show{/if}">
+              {if !empty($group.description)}
+              <div class="system-group-desc">{$group.description}</div>
+              {/if}
+
+              <form class="layui-form layui-form-pane system-form" lay-filter="LAY-system-form-{$group.code}" novalidate>
+                <input type="hidden" name="group" value="{$group.code}">
+                {volist name="group.fields" id="field"}
+                {if $field.render_type == 'textarea'}
+                <div class="layui-form-item" data-field-code="{$field.code}" data-visible-rule="{$field.visible_rule_json|default=''}">
+                  <label class="layui-form-label">{$field.name}</label>
+                  <div class="layui-input-block">
+                    <textarea name="{$field.code}" placeholder="请输入{$field.name}" class="layui-textarea">{$field.value}</textarea>
+                    {if !empty($field.remark)}
+                    <div class="layui-word-aux">{$field.remark}</div>
+                    {/if}
+                    {if $field.code == 'system_license_code'}
+                    <div class="system-license-consult">
+                      <img src="https://quanjingxr.com/static/newindex/img/page-wechat.png" alt="授权购买咨询二维码">
+                      <div class="system-license-consult-title">授权购买咨询</div>
+                    </div>
+                    {/if}
+                  </div>
+                </div>
+                {elseif $field.render_type == 'select' /}
+                <div class="layui-form-item" data-field-code="{$field.code}" data-visible-rule="{$field.visible_rule_json|default=''}">
+                  <label class="layui-form-label">{$field.name}</label>
+                  <div class="layui-input-block">
+                    <select name="{$field.code}" lay-filter="LAY-system-visible-trigger">
+                      {if empty($field.options)}
+                      <option value="">请选择</option>
+                      {/if}
+                      {volist name="field.options" id="option"}
+                      <option value="{$option.value}" {if $field.value == $option.value}selected{/if}>{$option.label}</option>
+                      {/volist}
+                    </select>
+                    {if !empty($field.remark)}
+                    <div class="layui-word-aux">{$field.remark}</div>
+                    {/if}
+                  </div>
+                </div>
+                {elseif $field.render_type == 'password' /}
+                <div class="layui-form-item" data-field-code="{$field.code}" data-visible-rule="{$field.visible_rule_json|default=''}">
+                  <label class="layui-form-label">{$field.name}</label>
+                  <div class="layui-input-block">
+                    <input type="password" name="{$field.code}" value="{$field.value}" autocomplete="new-password" placeholder="请输入{$field.name}" class="layui-input">
+                    {if !empty($field.remark)}
+                    <div class="layui-word-aux">{$field.remark}</div>
+                    {/if}
+                  </div>
+                </div>
+                {elseif $field.render_type == 'switch' /}
+                <div class="layui-form-item" data-field-code="{$field.code}" data-visible-rule="{$field.visible_rule_json|default=''}">
+                  <label class="layui-form-label">{$field.name}</label>
+                  <div class="layui-input-block">
+                    <input type="checkbox" name="{$field.code}" value="1" lay-skin="switch" lay-text="开启|关闭" lay-filter="LAY-system-visible-trigger" {if $field.value == '1'}checked{/if}>
+                    {if !empty($field.remark)}
+                    <div class="layui-word-aux">{$field.remark}</div>
+                    {/if}
+                  </div>
+                </div>
+                {else /}
+                <div class="layui-form-item" data-field-code="{$field.code}" data-visible-rule="{$field.visible_rule_json|default=''}">
+                  <label class="layui-form-label">{$field.name}</label>
+                  <div class="layui-input-block">
+                    <input type="{if $field.render_type == 'number'}number{else /}text{/if}" name="{$field.code}" value="{$field.value}" autocomplete="off" placeholder="请输入{$field.name}" class="layui-input">
+                    {if !empty($field.remark)}
+                    <div class="layui-word-aux">{$field.remark}</div>
+                    {/if}
+                  </div>
+                </div>
+                {/if}
+                {/volist}
+
+                {if admin_has_button_permission('sys.settings.save')}
+                <div class="layui-form-item system-form-actions">
+                  <div class="layui-input-block">
+                    <button type="submit" class="layui-btn" lay-submit lay-filter="LAY-system-submit-{$group.code}">保存{$group.title}</button>
+                  </div>
+                </div>
+                {/if}
+              </form>
+            </div>
+            {/volist}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {include file="common/foot"}
+  <script>
+  layui.config({
+    base: '/app/admin/'
+  }).use(['index', 'form', 'layer'], function () {
+    var $ = layui.$;
+    var form = layui.form;
+    var layer = layui.layer;
+    var groupCodes = {$groupCodesJson|raw};
+
+    function parseVisibleRule($item) {
+      var rawRule = String($item.attr('data-visible-rule') || '').trim();
+      if (!rawRule) {
+        return null;
+      }
+
+      try {
+        return JSON.parse(rawRule);
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function toArray(value) {
+      if (Array.isArray(value)) {
+        return value;
+      }
+
+      if (value === null || value === undefined || value === '') {
+        return [];
+      }
+
+      return [value];
+    }
+
+    function getFieldValue($form, code) {
+      var $fields = $form.find('[name="' + code + '"]');
+      if (!$fields.length) {
+        return '';
+      }
+
+      if ($fields.first().is(':checkbox')) {
+        return $fields.first().prop('checked') ? String($fields.first().val() || '1') : '0';
+      }
+
+      if ($fields.first().is(':radio')) {
+        var $checked = $fields.filter(':checked');
+        return $checked.length ? String($checked.val() || '') : '';
+      }
+
+      return String($fields.first().val() || '');
+    }
+
+    function matchCondition($form, condition) {
+      if (!condition || typeof condition !== 'object') {
+        return true;
+      }
+
+      var field = String(condition.field || '').trim();
+      if (!field) {
+        return true;
+      }
+
+      var operator = String(condition.operator || condition.op || 'in').toLowerCase();
+      var expected = toArray(
+        Object.prototype.hasOwnProperty.call(condition, 'values')
+          ? condition.values
+          : condition.value
+      ).map(function (item) {
+        return String(item);
+      });
+      var currentValue = getFieldValue($form, field);
+
+      switch (operator) {
+        case '=':
+        case '==':
+        case 'eq':
+        case 'in':
+          return expected.indexOf(currentValue) !== -1;
+        case '!=':
+        case '<>':
+        case 'neq':
+        case 'not_in':
+          return expected.indexOf(currentValue) === -1;
+        case 'empty':
+          return currentValue === '';
+        case 'not_empty':
+          return currentValue !== '';
+        case 'contains':
+          return expected.some(function (item) {
+            return item !== '' && currentValue.indexOf(item) !== -1;
+          });
+        case 'not_contains':
+          return expected.every(function (item) {
+            return item === '' || currentValue.indexOf(item) === -1;
+          });
+        default:
+          return expected.indexOf(currentValue) !== -1;
+      }
+    }
+
+    function isFieldVisible($form, $item) {
+      var rule = parseVisibleRule($item);
+      if (!rule) {
+        return true;
+      }
+
+      var conditions = Array.isArray(rule.conditions) ? rule.conditions : [rule];
+      if (!conditions.length) {
+        return true;
+      }
+
+      var match = String(rule.match || 'all').toLowerCase();
+      if (match === 'any') {
+        return conditions.some(function (condition) {
+          return matchCondition($form, condition);
+        });
+      }
+
+      return conditions.every(function (condition) {
+        return matchCondition($form, condition);
+      });
+    }
+
+    function applyVisibleRules($form) {
+      $form.find('.layui-form-item[data-field-code]').each(function () {
+        var $item = $(this);
+        $item.toggleClass('system-form-item-hidden', !isFieldVisible($form, $item));
+      });
+    }
+
+    form.render();
+
+    $('form.system-form').each(function () {
+      applyVisibleRules($(this));
+    });
+
+    form.on('select(LAY-system-visible-trigger)', function (data) {
+      applyVisibleRules($(data.elem).closest('form.system-form'));
+    });
+
+    form.on('switch(LAY-system-visible-trigger)', function (data) {
+      applyVisibleRules($(data.elem).closest('form.system-form'));
+    });
+
+    $(document).on('change input', 'form.system-form [name]', function () {
+      applyVisibleRules($(this).closest('form.system-form'));
+    });
+
+    groupCodes.forEach(function (group) {
+      form.on('submit(LAY-system-submit-' + group + ')', function (data) {
+        var payload = $.extend({}, data.field);
+        var $form = $(data.form);
+
+        $form.find('.layui-form-item.system-form-item-hidden [name]').each(function () {
+          delete payload[this.name];
+        });
+
+        $form.find('input[type=checkbox][lay-skin="switch"]').each(function () {
+          var $item = $(this).closest('.layui-form-item');
+          if ($item.hasClass('system-form-item-hidden')) {
+            delete payload[this.name];
+            return;
+          }
+
+          if (!Object.prototype.hasOwnProperty.call(payload, this.name)) {
+            payload[this.name] = '0';
+          }
+        });
+
+        var loading = layer.load(1, {shade: 0.12});
+        $.post('/admin/settings/save', payload, function (res) {
+          layer.close(loading);
+
+          if (res.code !== 200) {
+            layer.msg(res.msg || '保存失败');
+            return;
+          }
+
+          layer.msg(res.msg || '保存成功');
+        }, 'json').fail(function () {
+          layer.close(loading);
+          layer.msg('保存请求失败');
+        });
+
+        return false;
+      });
+    });
+  });
+  </script>
+</body>
+</html>

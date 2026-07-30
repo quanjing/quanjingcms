@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="">
+<head>
+  {include file="common/head"}
+  <style>
+    .role-table-card {
+      height: calc(100vh - 105px);
+    }
+
+    .role-table-card .layui-card-body {
+      height: 100%;
+      box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+  <div class="layui-fluid">
+    <div class="layui-card">
+      <div class="layui-card-body">
+        <form class="layui-form layui-form-pane" lay-filter="role-search-form">
+          <div class="layui-row layui-col-space12">
+            <div class="layui-col-md3">
+              <label class="layui-form-label">关键词</label>
+              <div class="layui-input-block">
+                <input type="text" name="keyword" placeholder="角色编码 / 角色名称" autocomplete="off" class="layui-input">
+              </div>
+            </div>
+            <div class="layui-col-md3">
+              <label class="layui-form-label">状态</label>
+              <div class="layui-input-block">
+                <select name="status">
+                  <option value="">全部</option>
+                  <option value="0">正常</option>
+                  <option value="1">停用</option>
+                </select>
+              </div>
+            </div>
+            <div class="layui-col-md3">
+              <button class="layui-btn" lay-submit lay-filter="role-search-submit">查询</button>
+              <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="layui-card role-table-card">
+      <div class="layui-card-body">
+        <table id="LAY-admin-role-table" lay-filter="LAY-admin-role-table"></table>
+      </div>
+    </div>
+  </div>
+
+  <script type="text/html" id="LAY-admin-role-toolbar">
+    <div class="layui-btn-container">
+      {if admin_has_button_permission('sys.role.add')}
+      <button class="layui-btn layui-btn-sm" lay-event="add">新增角色</button>
+      {/if}
+    </div>
+  </script>
+
+  <script type="text/html" id="LAY-admin-role-bar">
+    {if admin_has_button_permission('sys.role.edit')}
+    <a class="layui-btn layui-btn-xs" lay-event="edit">编辑</a>
+    {/if}
+    {if admin_has_button_permission('sys.role.authorize')}
+    <a class="layui-btn layui-btn-normal layui-btn-xs" lay-event="authorize">授权</a>
+    {/if}
+    {if admin_has_button_permission('sys.role.delete')}
+    <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
+    {/if}
+  </script>
+
+  <script type="text/html" id="LAY-admin-role-status">
+    {{# if(d.status == 0){ }}
+    <span class="layui-badge layui-bg-green">正常</span>
+    {{# } else { }}
+    <span class="layui-badge">停用</span>
+    {{# } }}
+  </script>
+
+  {include file="common/foot"}
+  <script>
+  layui.config({
+    base: '/app/admin/'
+  }).use(['index', 'table', 'form', 'layer'], function () {
+    var $ = layui.$;
+    var table = layui.table;
+    var form = layui.form;
+    var layer = layui.layer;
+
+    table.render({
+      elem: '#LAY-admin-role-table',
+      id: 'LAY-admin-role-table',
+      url: '/admin/role/page',
+      method: 'get',
+      response: {
+        statusCode: 200
+      },
+      page: true,
+      limit: 20,
+      toolbar: '#LAY-admin-role-toolbar',
+      height: 'full-125',
+      cols: [[
+        {field: 'id', title: 'ID', width: 80, sort: true},
+        {field: 'code', title: '角色编码', minWidth: 180},
+        {field: 'name', title: '角色名称', minWidth: 160},
+        {field: 'menu_count', title: '授权项数', width: 110, align: 'center'},
+        {field: 'sort', title: '排序', width: 100, sort: true, align: 'center'},
+        {field: 'status', title: '状态', width: 90, templet: '#LAY-admin-role-status', align: 'center'},
+        {field: 'remark', title: '备注', minWidth: 220},
+        {field: 'create_time', title: '创建时间', width: 180},
+        {title: '操作', width: 210, fixed: 'right', align: 'center', toolbar: '#LAY-admin-role-bar'}
+      ]]
+    });
+
+    form.on('submit(role-search-submit)', function (data) {
+      table.reload('LAY-admin-role-table', {
+        where: data.field,
+        page: {curr: 1}
+      });
+      return false;
+    });
+
+    table.on('toolbar(LAY-admin-role-table)', function (obj) {
+      if (obj.event === 'add') {
+        openForm(0);
+      }
+    });
+
+    table.on('tool(LAY-admin-role-table)', function (obj) {
+      if (obj.event === 'edit') {
+        openForm(obj.data.id);
+        return;
+      }
+
+      if (obj.event === 'authorize') {
+        openAuthorize(obj.data.id, obj.data.name);
+        return;
+      }
+
+      if (obj.event === 'del') {
+        layer.confirm('确定删除该角色吗？', function (index) {
+          $.post('/admin/role/delete', {id: obj.data.id}, function (res) {
+            if (res.code !== 200) {
+              layer.msg(res.msg || '删除失败');
+              return;
+            }
+
+            layer.msg(res.msg || '删除成功');
+            table.reload('LAY-admin-role-table');
+          }, 'json').fail(function () {
+            layer.msg('删除请求失败');
+          });
+
+          layer.close(index);
+        });
+      }
+    });
+
+    function openForm(id) {
+      var url = '/admin/role/form';
+      var title = '新增角色';
+
+      if (id > 0) {
+        url += '?id=' + id;
+        title = '编辑角色';
+      }
+
+      layer.open({
+        type: 2,
+        title: title,
+        content: url,
+        area: ['680px', '480px'],
+        maxmin: true,
+        btn: ['保存', '取消'],
+        yes: function (index, layero) {
+          var iframeWindow = window['layui-layer-iframe' + index];
+          var submit = layero.find('iframe').contents().find('#LAY-role-submit');
+
+          iframeWindow.layui.form.on('submit(LAY-role-submit)', function (formData) {
+            var requestUrl = id > 0 ? '/admin/role/update?id=' + id : '/admin/role/save';
+
+            $.post(requestUrl, formData.field, function (res) {
+              if (res.code !== 200) {
+                layer.msg(res.msg || '保存失败');
+                return;
+              }
+
+              layer.msg(res.msg || '保存成功');
+              table.reload('LAY-admin-role-table');
+              layer.close(index);
+            }, 'json').fail(function () {
+              layer.msg('保存请求失败');
+            });
+
+            return false;
+          });
+
+          submit.trigger('click');
+        }
+      });
+    }
+
+    function openAuthorize(id, roleName) {
+      var title = '角色授权';
+      if (roleName) {
+        title += ' - ' + roleName;
+      }
+
+      layer.open({
+        type: 2,
+        title: title,
+        content: '/admin/role/authorize?id=' + id,
+        area: ['550px', '576px'],
+        maxmin: true,
+        btn: ['保存', '取消'],
+        yes: function (index, layero) {
+          var iframeWindow = window['layui-layer-iframe' + index];
+          var submit = layero.find('iframe').contents().find('#LAY-role-authorize-submit');
+
+          iframeWindow.layui.form.on('submit(LAY-role-authorize-submit)', function () {
+            $.post('/admin/role/authorizeSave?id=' + id, {
+              menu_ids: typeof iframeWindow.getSelectedMenuIds === 'function'
+                ? iframeWindow.getSelectedMenuIds().join(',')
+                : ''
+            }, function (res) {
+              if (res.code !== 200) {
+                layer.msg(res.msg || '授权失败');
+                return;
+              }
+
+              layer.msg(res.msg || '授权成功');
+              table.reload('LAY-admin-role-table');
+              layer.close(index);
+            }, 'json').fail(function () {
+              layer.msg('授权请求失败');
+            });
+
+            return false;
+          });
+
+          submit.trigger('click');
+        }
+      });
+    }
+  });
+  </script>
+</body>
+</html>

@@ -1,0 +1,599 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{if !empty($pageContent.title)}{$pageContent.title}{else /}{$currentChannel.name|default='关于我们'}{/if} - {news:site field='site_name' default='全景CMS' /}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 999;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+        }
+
+        .navbar.scrolled {
+            box-shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        .navbar .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            position: relative;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e293b;
+            flex-shrink: 0;
+        }
+
+        .site-logo-image {
+            width: 100px;
+            object-fit: contain;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .logo span {
+            background: linear-gradient(135deg, #1e293b, #475569);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-menu a {
+            padding: 8px 18px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #334155;
+            transition: all 0.25s;
+            position: relative;
+        }
+
+        .nav-menu a:hover,
+        .nav-menu a.active {
+            color: #2563eb;
+        }
+
+        .nav-menu a.active {
+            font-weight: 600;
+        }
+
+        .nav-menu a:hover::after,
+        .nav-menu a.active::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 3px;
+            border-radius: 4px;
+            background: #2563eb;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .btn-outline,
+        .btn-primary {
+            padding: 8px 22px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .btn-outline {
+            border: 1.5px solid #e2e8f0;
+            background: transparent;
+            color: #334155;
+        }
+
+        .btn-outline:hover {
+            border-color: #2563eb;
+            color: #2563eb;
+            background: rgba(37, 99, 235, 0.04);
+        }
+
+        .btn-primary {
+            border: none;
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 26px;
+            color: #1e293b;
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+
+        .page-header {
+            margin-top: 72px;
+            padding: 32px 0 24px;
+            background: #fff;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .breadcrumb {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .breadcrumb a {
+            color: #2563eb;
+            font-weight: 500;
+        }
+
+        .breadcrumb .sep {
+            color: #94a3b8;
+        }
+
+        .breadcrumb .current {
+            color: #0f172a;
+            font-weight: 500;
+        }
+
+        .detail-page {
+            padding: 48px 0 72px;
+        }
+
+        .detail-page .container {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .article-detail {
+            background: #fff;
+            border: 1px solid #f1f5f9;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+        }
+
+        .article-detail {
+            padding: 40px 44px;
+        }
+
+        .article-header {
+            margin-bottom: 28px;
+        }
+
+        .article-header .meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px 20px;
+            font-size: 14px;
+            color: #94a3b8;
+            margin-bottom: 12px;
+        }
+
+        .article-header .meta .tag {
+            background: #dbeafe;
+            color: #2563eb;
+            padding: 0 16px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 13px;
+            line-height: 28px;
+        }
+
+        .article-header h1 {
+            font-size: 34px;
+            line-height: 1.3;
+            color: #0f172a;
+            margin-bottom: 16px;
+            letter-spacing: -0.3px;
+        }
+
+        .author-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-size: 14px;
+            color: #64748b;
+            padding-top: 14px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .author-info .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #475569;
+        }
+
+        .author-info .name {
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .author-info .date {
+            margin-left: auto;
+        }
+
+        .article-content {
+            font-size: 16px;
+            line-height: 1.9;
+            color: #1e293b;
+        }
+
+        .article-content p {
+            margin-bottom: 18px;
+        }
+
+        .article-content h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 34px 0 14px;
+            color: #0f172a;
+        }
+
+        .article-content h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 26px 0 12px;
+            color: #0f172a;
+        }
+
+        .article-content blockquote {
+            border-left: 4px solid #2563eb;
+            padding: 16px 24px;
+            margin: 24px 0;
+            background: #f8fafc;
+            border-radius: 0 8px 8px 0;
+            color: #334155;
+        }
+
+        .article-content img {
+            max-width: 100%;
+            border-radius: 12px;
+            margin: 18px 0;
+        }
+
+        .article-footer {
+            margin-top: 36px;
+            padding-top: 24px;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tags a {
+            padding: 4px 16px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #475569;
+            background: #f1f5f9;
+        }
+
+        .tags a:hover {
+            background: #2563eb;
+            color: #fff;
+        }
+
+        .share {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .share span {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-right: 4px;
+        }
+
+        .share a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            color: #64748b;
+        }
+
+        .share a:hover {
+            background: #2563eb;
+            color: #fff;
+        }
+
+        .footer {
+            background: #0f172a;
+            color: #cbd5e1;
+            padding: 64px 0 28px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr;
+            gap: 32px;
+            margin-bottom: 36px;
+        }
+
+        .footer-brand h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            color: #fff;
+            margin-bottom: 16px;
+        }
+
+        .footer-brand p {
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .footer-col h4 {
+            color: #fff;
+            font-size: 16px;
+            margin-bottom: 16px;
+        }
+
+        .footer-col ul {
+            display: grid;
+            gap: 10px;
+        }
+
+        .footer-col a {
+            color: #cbd5e1;
+        }
+
+        .footer-col a:hover {
+            color: #60a5fa;
+        }
+
+        .footer-bottom {
+            padding-top: 20px;
+            border-top: 1px solid rgba(148, 163, 184, 0.16);
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .socials {
+            display: flex;
+            gap: 12px;
+        }
+
+        .socials a {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.06);
+            color: #cbd5e1;
+        }
+
+        .socials a:hover {
+            background: #2563eb;
+            color: #fff;
+        }
+
+        @media (max-width: 992px) {
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 72px;
+                left: 0;
+                right: 0;
+                padding: 16px 24px 20px;
+                flex-direction: column;
+                align-items: stretch;
+                background: rgba(255, 255, 255, 0.98);
+                border-bottom: 1px solid rgba(226, 232, 240, 0.72);
+                box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+            }
+
+            .nav-menu.open {
+                display: flex;
+            }
+
+            .nav-actions .btn-outline,
+            .nav-actions .btn-primary {
+                display: none;
+            }
+
+            .menu-toggle {
+                display: inline-flex;
+            }
+
+            .detail-page .container,
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .author-info .date {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+{include file="common/site_header"}
+
+<section class="page-header">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="/"><i class="fas fa-home"></i> 主页</a>
+            <span class="sep">/</span>
+            <span class="current">{if !empty($pageContent.title)}{$pageContent.title}{else /}{$currentChannel.name|default='关于我们'}{/if}</span>
+        </div>
+    </div>
+</section>
+
+<section class="detail-page">
+    <div class="container">
+        <div class="article-detail">
+            <div class="article-header">
+                <div class="meta">
+                    <span class="tag">{if !empty($pageContent.channel_name)}{$pageContent.channel_name}{else /}{$currentChannel.name|default='单页'}{/if}</span>
+                    <span><i class="far fa-file-alt"></i> {if !empty($pageContent.source) && $pageContent.source == 'article'}内容管理{else /}单页内容{/if}</span>
+                    <span><i class="far fa-building"></i> {news:site field='site_name' default='全景CMS' /}</span>
+                    {if !empty($pageContent.date)}<span><i class="far fa-calendar-alt"></i> {$pageContent.date}</span>{/if}
+                    {if !empty($pageContent.view_count)}<span><i class="far fa-eye"></i> {$pageContent.view_count}</span>{/if}
+                </div>
+                <h1>{if !empty($pageContent.title)}{$pageContent.title}{else /}{$currentChannel.name|default='关于我们'}{/if}</h1>
+                <div class="author-info">
+                    <div class="avatar"><i class="fas fa-info-circle"></i></div>
+                    <span class="name">{if !empty($pageContent.author)}{$pageContent.author}{else /}{news:site field='site_name' default='全景CMS' /}{/if}</span>
+                    <span>· 单页展示</span>
+                    <span class="date"><i class="far fa-map-marker-alt"></i> {news:site field='address' default='中国' /}</span>
+                </div>
+            </div>
+
+            <div class="article-content">
+                {if !empty($pageContent.summary)}<blockquote>{$pageContent.summary}</blockquote>{/if}
+                {if !empty($pageContent.content)}{$pageContent.content|raw}{else /}
+                <p>{$currentChannel.summary|default='这里展示站点介绍、品牌说明、服务承诺、团队信息或联系方式。'}</p>
+                {/if}
+            </div>
+
+            <div class="article-footer">
+                <div class="tags">
+                    <a href="/">{news:site field='site_name' default='全景CMS' /}</a>
+                    <a href="/about">关于我们</a>
+                    <a href="{if !empty($navTestPage.url)}{$navTestPage.url}{else /}/page-test{/if}">单页测试</a>
+                    <a href="{if !empty($navNews.url)}{$navNews.url}{else /}/news-list{/if}">新闻资讯</a>
+                </div>
+                <div class="share">
+                    <span>分享至：</span>
+                    <a href="#" aria-label="微信"><i class="fab fa-weixin"></i></a>
+                    <a href="#" aria-label="微博"><i class="fab fa-weibo"></i></a>
+                    <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                    <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+{include file="common/site_footer"}
+
+<script>
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+        navbar.classList.toggle('scrolled', window.scrollY > 20);
+    });
+
+    const menuToggle = document.getElementById('menuToggle');
+    const navMenu = document.getElementById('navMenu');
+    if (menuToggle && navMenu) {
+        menuToggle.addEventListener('click', () => {
+            navMenu.classList.toggle('open');
+            const icon = menuToggle.querySelector('i');
+            icon.classList.toggle('fa-bars');
+            icon.classList.toggle('fa-times');
+        });
+
+        document.querySelectorAll('.nav-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                navMenu.classList.remove('open');
+                const icon = menuToggle.querySelector('i');
+                icon.classList.add('fa-bars');
+                icon.classList.remove('fa-times');
+            });
+        });
+    }
+</script>
+</body>
+</html>
+
+

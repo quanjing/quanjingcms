@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {include file="common/head"}
+  <style>
+    .news-template-page-form-page {
+      padding: 20px;
+    }
+
+    .news-template-page-form .layui-form-label {
+      width: 110px;
+      white-space: nowrap;
+      box-sizing: border-box;
+    }
+
+    .news-template-page-form .layui-input-block {
+      margin-left: 110px;
+    }
+  </style>
+</head>
+<body>
+  <div class="layui-fluid news-template-page-form-page">
+    <form class="layui-form news-template-page-form" lay-filter="LAY-news-template-page-form">
+      <input type="hidden" name="template_id" value="{$templateId|default=0}">
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">页面名称</label>
+            <div class="layui-input-block">
+              <input type="text" name="page_name" lay-verify="required" autocomplete="off" placeholder="请输入页面名称" class="layui-input">
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">页面编码</label>
+            <div class="layui-input-block">
+              <input type="text" name="page_code" lay-verify="required" autocomplete="off" placeholder="如 index、list_news、detail_news" class="layui-input">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">页面类型</label>
+            <div class="layui-input-block">
+              <select name="page_type">
+                <option value="1">首页</option>
+                <option value="2">列表</option>
+                <option value="3">详情</option>
+                <option value="4">单页</option>
+                <option value="5">自定义</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">排序</label>
+            <div class="layui-input-block">
+              <input type="number" name="page_sort" autocomplete="off" placeholder="请输入排序值" class="layui-input">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item">
+        <label class="layui-form-label">路由规则</label>
+        <div class="layui-input-block">
+          <input type="text" name="route_rule" autocomplete="off" placeholder="如 /news/:id 或 /about" class="layui-input">
+        </div>
+      </div>
+
+      <div class="layui-form-item">
+        <label class="layui-form-label">模板文件</label>
+        <div class="layui-input-block">
+          <input type="text" name="file_path" lay-verify="required" autocomplete="off" placeholder="如 article/detail.html，目录基于 app/news/template/<theme_dir>/" class="layui-input">
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">控制器</label>
+            <div class="layui-input-block">
+              <input type="text" name="controller" autocomplete="off" placeholder="如 Article" class="layui-input">
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">方法</label>
+            <div class="layui-input-block">
+              <input type="text" name="action" autocomplete="off" placeholder="如 detail" class="layui-input">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">默认页</label>
+            <div class="layui-input-block">
+              <select name="page_is_default">
+                <option value="0">否</option>
+                <option value="1">是</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">状态</label>
+            <div class="layui-input-block">
+              <select name="page_status">
+                <option value="0">启用</option>
+                <option value="1">停用</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">备注</label>
+        <div class="layui-input-block">
+          <textarea name="page_remark" placeholder="请输入备注" class="layui-textarea"></textarea>
+        </div>
+      </div>
+
+      <div class="layui-hide">
+        <button type="submit" class="layui-btn" lay-submit lay-filter="LAY-news-template-page-submit" id="LAY-news-template-page-submit">提交</button>
+      </div>
+    </form>
+  </div>
+
+  {include file="common/foot"}
+  <script>
+  layui.config({
+    base: '/app/admin/'
+  }).use(['index', 'form', 'layer'], function () {
+    var $ = layui.$;
+    var form = layui.form;
+    var layer = layui.layer;
+    var pageId = Number('{$id|default=0}');
+
+    if (pageId > 0) {
+      $.get('/news/template/pageDetail', {id: pageId}, function (res) {
+        if (res.code !== 200) {
+          layer.msg(res.msg || '读取模板页面信息失败');
+          return;
+        }
+
+        form.val('LAY-news-template-page-form', res.data || {});
+      }, 'json').fail(function () {
+        layer.msg('读取模板页面信息失败');
+      });
+    } else {
+      form.val('LAY-news-template-page-form', {
+        page_type: 1,
+        page_sort: 0,
+        page_is_default: 0,
+        page_status: 0
+      });
+    }
+  });
+  </script>
+</body>
+</html>

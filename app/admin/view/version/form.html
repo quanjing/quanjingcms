@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {include file="common/head"}
+</head>
+<body>
+  <div class="layui-fluid" style="padding: 20px;">
+    <form class="layui-form" lay-filter="LAY-version-form">
+      <div class="layui-form-item">
+        <label class="layui-form-label">版本名称</label>
+        <div class="layui-input-block">
+          <input type="text" name="version_name" lay-verify="required" autocomplete="off" placeholder="请输入版本名称" class="layui-input">
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">版本号</label>
+            <div class="layui-input-block">
+              <input type="text" name="version_no" lay-verify="required" autocomplete="off" placeholder="如 1.0.0" class="layui-input">
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">内部版本</label>
+            <div class="layui-input-block">
+              <input type="number" name="version_code" lay-verify="number" autocomplete="off" placeholder="请输入内部版本号" class="layui-input">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">平台</label>
+            <div class="layui-input-block">
+              <select name="platform" lay-verify="required">
+                <option value="web">Web</option>
+                <option value="android">Android</option>
+                <option value="ios">iOS</option>
+                <option value="desktop">桌面端</option>
+                <option value="miniprogram">小程序</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">发布类型</label>
+            <div class="layui-input-block">
+              <select name="release_type">
+                <option value="1">正式</option>
+                <option value="2">测试</option>
+                <option value="3">灰度</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">状态</label>
+            <div class="layui-input-block">
+              <select name="status">
+                <option value="0">启用</option>
+                <option value="1">停用</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">强制更新</label>
+            <div class="layui-input-block">
+              <select name="force_update">
+                <option value="0">否</option>
+                <option value="1">是</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item">
+        <label class="layui-form-label">发布时间</label>
+        <div class="layui-input-block">
+          <input type="text" name="release_time" id="LAY-version-release-time" autocomplete="off" placeholder="请选择发布时间" class="layui-input">
+        </div>
+      </div>
+
+      <div class="layui-form-item">
+        <label class="layui-form-label">下载地址</label>
+        <div class="layui-input-block">
+          <input type="text" name="download_url" autocomplete="off" placeholder="请输入下载地址" class="layui-input">
+        </div>
+      </div>
+
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">更新说明</label>
+        <div class="layui-input-block">
+          <textarea name="content" placeholder="请输入更新说明" class="layui-textarea" style="min-height: 120px;"></textarea>
+        </div>
+      </div>
+
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">备注</label>
+        <div class="layui-input-block">
+          <textarea name="remark" placeholder="请输入备注" class="layui-textarea"></textarea>
+        </div>
+      </div>
+
+      <div class="layui-hide">
+        <button type="submit" class="layui-btn" lay-submit lay-filter="LAY-version-submit" id="LAY-version-submit">提交</button>
+      </div>
+    </form>
+  </div>
+
+  {include file="common/foot"}
+  <script>
+  layui.config({
+    base: '/app/admin/'
+  }).use(['index', 'form', 'layer', 'laydate'], function () {
+    var $ = layui.$;
+    var form = layui.form;
+    var layer = layui.layer;
+    var laydate = layui.laydate;
+    var versionId = Number('{$id|default=0}');
+
+    laydate.render({
+      elem: '#LAY-version-release-time',
+      type: 'datetime'
+    });
+
+    if (versionId > 0) {
+      $.get('/admin/version/detail', {id: versionId}, function (res) {
+        if (res.code !== 200) {
+          layer.msg(res.msg || '读取版本信息失败');
+          return;
+        }
+
+        form.val('LAY-version-form', res.data || {});
+      }, 'json').fail(function () {
+        layer.msg('读取版本信息失败');
+      });
+    } else {
+      form.val('LAY-version-form', {
+        version_code: 0,
+        platform: 'web',
+        release_type: 1,
+        status: 0,
+        force_update: 0
+      });
+    }
+  });
+  </script>
+</body>
+</html>

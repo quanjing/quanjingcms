@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {include file="common/head"}
+  <style>
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .role-auth-page {
+      height: 100%;
+      box-sizing: border-box;
+      padding: 20px;
+    }
+
+    .role-auth-form {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .role-auth-meta {
+      flex: 0 0 auto;
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      border-radius: 6px;
+      background: #f8f8f8;
+      color: #666;
+      line-height: 1.8;
+    }
+
+    .role-menu-box {
+      flex: 1 1 auto;
+      min-height: 0;
+      border: 1px solid #e2e2e2;
+      border-radius: 6px;
+      padding: 12px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .role-menu-tree {
+      height: 100%;
+      overflow: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="layui-fluid role-auth-page">
+    <form class="layui-form role-auth-form" lay-filter="LAY-role-authorize-form">
+      <div class="role-auth-meta" id="LAY-role-auth-meta">正在加载角色信息...</div>
+
+      <div class="role-menu-box">
+        <div id="LAY-role-menu-tree" class="role-menu-tree"></div>
+      </div>
+
+      <div class="layui-hide">
+        <button type="submit" class="layui-btn" lay-submit lay-filter="LAY-role-authorize-submit" id="LAY-role-authorize-submit">提交</button>
+      </div>
+    </form>
+  </div>
+
+  {include file="common/foot"}
+  <script>
+  layui.config({
+    base: '/app/admin/'
+  }).use(['index', 'form', 'layer', 'tree'], function () {
+    var $ = layui.$;
+    var form = layui.form;
+    var layer = layui.layer;
+    var tree = layui.tree;
+    var roleId = Number('{$id|default=0}');
+    var menuTree = {$menuTreeJson|raw};
+
+    renderMenuTree([]);
+
+    if (roleId > 0) {
+      $.get('/admin/role/detail', {id: roleId}, function (res) {
+        if (res.code !== 200) {
+          layer.msg(res.msg || '读取角色信息失败');
+          return;
+        }
+
+        form.val('LAY-role-authorize-form', res.data || {});
+        renderRoleMeta(res.data || {});
+        renderMenuTree((res.data && res.data.menu_ids) || []);
+      }, 'json').fail(function () {
+        layer.msg('读取角色信息失败');
+      });
+    } else {
+      $('#LAY-role-auth-meta').text('角色参数错误');
+    }
+
+    function renderRoleMeta(data) {
+      var name = data.name || '-';
+      var code = data.code || '-';
+      $('#LAY-role-auth-meta').html('角色名称：' + escapeHtml(name) + '<br>角色编码：' + escapeHtml(code));
+    }
+
+    function renderMenuTree(checkedIds) {
+      tree.render({
+        elem: '#LAY-role-menu-tree',
+        id: 'LAY-role-menu-tree',
+        data: cloneMenuTree(menuTree || []),
+        showCheckbox: true,
+        showLine: true,
+        onlyIconControl: true
+      });
+
+      checkedIds = normalizeIdList(checkedIds);
+      if (checkedIds.length > 0) {
+        tree.setChecked('LAY-role-menu-tree', checkedIds);
+      }
+    }
+
+    function cloneMenuTree(nodes) {
+      return JSON.parse(JSON.stringify(nodes || []));
+    }
+
+    function normalizeIdList(ids) {
+      var result = [];
+
+      layui.each(ids || [], function (_, value) {
+        var id = Number(value || 0);
+        if (id > 0 && result.indexOf(id) === -1) {
+          result.push(id);
+        }
+      });
+
+      return result;
+    }
+
+    function collectCheckedIds() {
+      return collectLeafCheckedIds(tree.getChecked('LAY-role-menu-tree'));
+    }
+
+    function collectLeafCheckedIds(nodes) {
+      var ids = [];
+
+      layui.each(nodes || [], function (_, node) {
+        var children = Array.isArray(node.children) ? node.children : [];
+        var hasChildren = children.length > 0;
+        var id = Number(node.id || 0);
+
+        if (!hasChildren) {
+          if (id > 0 && ids.indexOf(id) === -1) {
+            ids.push(id);
+          }
+          return;
+        }
+
+        layui.each(collectLeafCheckedIds(children), function (_, childId) {
+          if (ids.indexOf(childId) === -1) {
+            ids.push(childId);
+          }
+        });
+      });
+
+      return ids;
+    }
+
+    function escapeHtml(value) {
+      return String(value || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    window.getSelectedMenuIds = function () {
+      return collectCheckedIds();
+    };
+  });
+  </script>
+</body>
+</html>

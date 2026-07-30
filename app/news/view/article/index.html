@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {include file="common/head"}
+  <style>
+    .news-article-page {
+      padding: 16px;
+    }
+
+    .news-article-table-card {
+      height: calc(100vh - 105px);
+    }
+
+    .news-article-table-card .layui-card-body {
+      height: 100%;
+      box-sizing: border-box;
+    }
+
+    .news-site-hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="layui-fluid news-article-page">
+    <div class="layui-card">
+      <div class="layui-card-body">
+        <form class="layui-form layui-form-pane" lay-filter="news-article-search-form">
+          <div class="layui-row layui-col-space12">
+            <div class="layui-col-md3">
+              <label class="layui-form-label">关键词</label>
+              <div class="layui-input-block">
+                <input type="text" name="keyword" placeholder="标题 / 别名 / 作者 / 来源" autocomplete="off" class="layui-input">
+              </div>
+            </div>
+            <div class="layui-col-md2 news-site-hidden">
+              <label class="layui-form-label">站点</label>
+              <div class="layui-input-block">
+                <select name="site_id" id="LAY-news-article-site-search"></select>
+              </div>
+            </div>
+            <div class="layui-col-md3">
+              <label class="layui-form-label">栏目</label>
+              <div class="layui-input-block">
+                <select name="channel_id" id="LAY-news-article-channel-search"></select>
+              </div>
+            </div>
+            <div class="layui-col-md2">
+              <label class="layui-form-label">状态</label>
+              <div class="layui-input-block">
+                <select name="status">
+                  <option value="">全部</option>
+                  <option value="0">草稿</option>
+                  <option value="1">待审</option>
+                  <option value="2">已发布</option>
+                  <option value="3">已下线</option>
+                </select>
+              </div>
+            </div>
+            <div class="layui-col-md2">
+              <button class="layui-btn" lay-submit lay-filter="news-article-search-submit">查询</button>
+              <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="layui-card news-article-table-card">
+      <div class="layui-card-body">
+        <table id="LAY-admin-news-article-table" lay-filter="LAY-admin-news-article-table"></table>
+      </div>
+    </div>
+  </div>
+
+  <script type="text/html" id="LAY-admin-news-article-toolbar">
+    <div class="layui-btn-container">
+      {if admin_has_button_permission('news.article.add')}
+      <button class="layui-btn layui-btn-sm" lay-event="add">新增内容</button>
+      {/if}
+    </div>
+  </script>
+
+  <script type="text/html" id="LAY-admin-news-article-bar">
+    {if admin_has_button_permission('news.article.edit')}
+    <a class="layui-btn layui-btn-xs" lay-event="edit">编辑</a>
+    {/if}
+    {if admin_has_button_permission('news.article.delete')}
+    <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
+    {/if}
+  </script>
+
+  <script type="text/html" id="LAY-admin-news-article-status">
+    {{# if(d.status == 0){ }}
+    <span class="layui-badge layui-bg-gray">草稿</span>
+    {{# } else if(d.status == 1){ }}
+    <span class="layui-badge layui-bg-orange">待审</span>
+    {{# } else if(d.status == 2){ }}
+    <span class="layui-badge layui-bg-green">已发布</span>
+    {{# } else { }}
+    <span class="layui-badge">已下线</span>
+    {{# } }}
+  </script>
+
+  <script type="text/html" id="LAY-admin-news-article-top">
+    {{# if(d.is_top == 1){ }}
+    <span class="layui-badge layui-bg-orange">置顶</span>
+    {{# } else { }}
+    <span class="layui-badge layui-bg-gray">否</span>
+    {{# } }}
+  </script>
+
+  <script type="text/html" id="LAY-admin-news-article-recommend">
+    {{# if(d.is_recommend == 1){ }}
+    <span class="layui-badge layui-bg-blue">推荐</span>
+    {{# } else { }}
+    <span class="layui-badge layui-bg-gray">否</span>
+    {{# } }}
+  </script>
+
+  <script type="text/html" id="LAY-admin-news-article-comment">
+    {{# if(d.allow_comment == 1){ }}
+    <span class="layui-badge layui-bg-green">允许</span>
+    {{# } else { }}
+    <span class="layui-badge">关闭</span>
+    {{# } }}
+  </script>
+
+  {include file="common/foot"}
+  <script>
+  layui.config({
+    base: '/app/admin/'
+  }).use(['index', 'table', 'form', 'layer'], function () {
+    var $ = layui.$;
+    var table = layui.table;
+    var form = layui.form;
+    var layer = layui.layer;
+    var tableId = 'LAY-admin-news-article-table';
+    var siteOptions = {$siteOptionsJson|raw};
+    var channelOptions = {$channelOptionsJson|raw};
+
+    renderSearchOptions();
+
+    table.render({
+      elem: '#' + tableId,
+      id: tableId,
+      url: '/news/article/page',
+      method: 'get',
+      response: {
+        statusCode: 200
+      },
+      page: true,
+      limit: 20,
+      toolbar: '#LAY-admin-news-article-toolbar',
+      height: 'full-125',
+      cols: [[
+        {field: 'id', title: 'ID', width: 80, sort: true},
+        {field: 'title', title: '标题', minWidth: 240},
+        {field: 'site_name', title: '站点', width: 140, hide: true},
+        {field: 'channel_name', title: '所属栏目', minWidth: 160},
+        {field: 'author', title: '作者', width: 120},
+        {field: 'status', title: '状态', width: 90, align: 'center', templet: '#LAY-admin-news-article-status'},
+        {field: 'is_top', title: '置顶', width: 80, align: 'center', templet: '#LAY-admin-news-article-top'},
+        {field: 'is_recommend', title: '推荐', width: 80, align: 'center', templet: '#LAY-admin-news-article-recommend'},
+        {field: 'allow_comment', title: '评论', width: 80, align: 'center', templet: '#LAY-admin-news-article-comment'},
+        {field: 'view_count', title: '浏览', width: 80, align: 'center'},
+        {field: 'comment_count', title: '评论数', width: 90, align: 'center'},
+        {field: 'publish_time', title: '发布时间', width: 180},
+        {field: 'create_time', title: '创建时间', width: 180},
+        {title: '操作', width: 150, fixed: 'right', align: 'center', toolbar: '#LAY-admin-news-article-bar'}
+      ]]
+    });
+
+    form.on('submit(news-article-search-submit)', function (data) {
+      table.reload(tableId, {
+        where: data.field,
+        page: {curr: 1}
+      });
+      return false;
+    });
+
+    table.on('toolbar(' + tableId + ')', function (obj) {
+      if (obj.event === 'add') {
+        openForm(0);
+      }
+    });
+
+    table.on('tool(' + tableId + ')', function (obj) {
+      if (obj.event === 'edit') {
+        openForm(obj.data.id);
+        return;
+      }
+
+      if (obj.event === 'del') {
+        layer.confirm('确认删除该内容吗？', function (index) {
+          $.post('/news/article/delete', {id: obj.data.id}, function (res) {
+            if (res.code !== 200) {
+              layer.msg(res.msg || '删除失败');
+              return;
+            }
+
+            layer.msg(res.msg || '删除成功');
+            table.reload(tableId);
+          }, 'json').fail(function () {
+            layer.msg('删除请求失败');
+          });
+
+          layer.close(index);
+        });
+      }
+    });
+
+    function openForm(id) {
+      var title = id > 0 ? '编辑内容' : '新增内容';
+      var url = '/news/article/form';
+
+      if (id > 0) {
+        url += '?id=' + id;
+      }
+
+      layer.open({
+        type: 2,
+        title: title,
+        content: url,
+        area: ['1100px', '860px'],
+        maxmin: true,
+        btn: ['保存', '取消'],
+        yes: function (index, layero) {
+          var iframeWindow = window['layui-layer-iframe' + index];
+          var submit = layero.find('iframe').contents().find('#LAY-news-article-submit');
+
+          iframeWindow.layui.form.on('submit(LAY-news-article-submit)', function (formData) {
+            if (typeof iframeWindow.syncNewsArticleEditor === 'function') {
+              iframeWindow.syncNewsArticleEditor();
+            }
+
+            var requestUrl = id > 0 ? '/news/article/update?id=' + id : '/news/article/save';
+
+            $.post(requestUrl, formData.field, function (res) {
+              if (res.code !== 200) {
+                layer.msg(res.msg || '保存失败');
+                return;
+              }
+
+              layer.msg(res.msg || '保存成功');
+              table.reload(tableId);
+              layer.close(index);
+            }, 'json').fail(function () {
+              layer.msg('保存请求失败');
+            });
+
+            return false;
+          });
+
+          submit.trigger('click');
+        }
+      });
+    }
+
+    function renderSearchOptions() {
+      var siteHtml = ['<option value="">全部</option>'];
+      layui.each(siteOptions || [], function (_, item) {
+        siteHtml.push('<option value="' + Number(item.id || 0) + '">' + escapeHtml(item.site_name || '-') + '</option>');
+      });
+      $('#LAY-news-article-site-search').html(siteHtml.join(''));
+
+      var channelHtml = ['<option value="">全部</option>'];
+      layui.each(channelOptions || [], function (_, item) {
+        channelHtml.push('<option value="' + Number(item.id || 0) + '">' + escapeHtml(item.name || '') + '</option>');
+      });
+      $('#LAY-news-article-channel-search').html(channelHtml.join(''));
+      form.render('select');
+    }
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  });
+  </script>
+</body>
+</html>

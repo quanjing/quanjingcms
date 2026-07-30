@@ -1,0 +1,220 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+  {include file="common/head"}
+  <style>
+    .notice-form-page {
+      padding: 20px;
+    }
+
+    .notice-editor-shell {
+      border: 1px solid #e6e6e6;
+      border-radius: 2px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .notice-editor-shell .w-e-toolbar {
+      border-bottom: 1px solid #e6e6e6;
+    }
+
+    .notice-editor-shell .w-e-text-container {
+      min-height: 280px;
+    }
+
+    .notice-editor-shell .w-e-scroll {
+      min-height: 240px;
+    }
+  </style>
+</head>
+<body>
+  <div class="layui-fluid notice-form-page">
+    <form class="layui-form" lay-filter="LAY-notice-form" novalidate>
+      <div class="layui-form-item">
+        <label class="layui-form-label">公告标题</label>
+        <div class="layui-input-block">
+          <input type="text" name="title" lay-verify="required" autocomplete="off" placeholder="请输入公告标题" class="layui-input">
+        </div>
+      </div>
+
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">公告摘要</label>
+        <div class="layui-input-block">
+          <textarea name="summary" autocomplete="off" placeholder="请输入公告摘要" class="layui-textarea" style="min-height: 90px;"></textarea>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">类型</label>
+            <div class="layui-input-block">
+              <select name="type">
+                <option value="1">通知</option>
+                <option value="2">公告</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">状态</label>
+            <div class="layui-input-block">
+              <select name="status">
+                <option value="0">正常</option>
+                <option value="1">关闭</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">排序</label>
+            <div class="layui-input-block">
+              <input type="number" name="sort" lay-verify="number" autocomplete="off" placeholder="请输入排序值" class="layui-input">
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">是否置顶</label>
+            <div class="layui-input-block">
+              <select name="is_top">
+                <option value="0">否</option>
+                <option value="1">是</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">发布时间</label>
+            <div class="layui-input-block">
+              <input type="text" name="publish_time" id="LAY-notice-publish-time" autocomplete="off" placeholder="请选择发布时间" class="layui-input">
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">过期时间</label>
+            <div class="layui-input-block">
+              <input type="text" name="expire_time" id="LAY-notice-expire-time" autocomplete="off" placeholder="请选择过期时间" class="layui-input">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">公告内容</label>
+        <div class="layui-input-block">
+          <div class="notice-editor-shell">
+            <div id="LAY-notice-toolbar"></div>
+            <div id="LAY-notice-editor"></div>
+          </div>
+          <div class="layui-word-aux" style="margin-top: 8px;">支持图片和视频上传，图片不超过 5MB，视频不超过 50MB</div>
+          <textarea name="content" id="LAY-notice-content" lay-verify="required" class="layui-hide"></textarea>
+        </div>
+      </div>
+
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">备注</label>
+        <div class="layui-input-block">
+          <textarea name="remark" placeholder="请输入备注" class="layui-textarea"></textarea>
+        </div>
+      </div>
+
+      <div class="layui-hide">
+        <button type="submit" class="layui-btn" lay-submit lay-filter="LAY-notice-submit" id="LAY-notice-submit">提交</button>
+      </div>
+    </form>
+  </div>
+
+  {include file="common/foot"}
+  <script>
+  layui.config({
+    base: '/app/admin/'
+  }).use(['index', 'form', 'layer', 'laydate', 'wangeditor'], function () {
+    var $ = layui.$;
+    var form = layui.form;
+    var layer = layui.layer;
+    var laydate = layui.laydate;
+    var wangeditor = layui.wangeditor;
+    var noticeId = Number('{$id|default=0}');
+    var noticeEditor = null;
+
+    laydate.render({
+      elem: '#LAY-notice-publish-time',
+      type: 'datetime'
+    });
+
+    laydate.render({
+      elem: '#LAY-notice-expire-time',
+      type: 'datetime'
+    });
+
+    function initNoticeEditor(html) {
+      wangeditor.create({
+        editorSelector: '#LAY-notice-editor',
+        toolbarSelector: '#LAY-notice-toolbar',
+        hiddenElem: '#LAY-notice-content',
+        html: html || '',
+        placeholder: '请输入公告内容',
+        uploadUrl: '/admin/upload/image',
+        videoUploadUrl: '/admin/upload/video',
+        onReady: function (instance) {
+          noticeEditor = instance;
+        },
+        onError: function () {
+          noticeEditor = null;
+        }
+      });
+    }
+
+    function applyFormData(data) {
+      form.val('LAY-notice-form', data || {});
+      initNoticeEditor((data && data.content) || '');
+    }
+
+    window.syncNoticeEditor = function () {
+      if (noticeEditor && typeof noticeEditor.sync === 'function') {
+        noticeEditor.sync();
+      }
+    };
+
+    if (noticeId > 0) {
+      $.get('/admin/notice/detail', {id: noticeId}, function (res) {
+        if (res.code !== 200) {
+          layer.msg(res.msg || '读取通知公告失败');
+          return;
+        }
+
+        applyFormData(res.data || {});
+      }, 'json').fail(function () {
+        layer.msg('读取通知公告失败');
+      });
+    } else {
+      applyFormData({
+        type: 1,
+        status: 0,
+        sort: 0,
+        is_top: 0,
+        summary: '',
+        content: ''
+      });
+    }
+
+    $(window).on('beforeunload', function () {
+      if (noticeEditor && typeof noticeEditor.destroy === 'function') {
+        noticeEditor.destroy();
+      }
+    });
+  });
+  </script>
+</body>
+</html>

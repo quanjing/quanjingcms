@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {include file="common/head"}
+  <style>
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at top left, rgba(80, 196, 96, 0.10), transparent 26%),
+        linear-gradient(135deg, #f5f8fb 0%, #edf3f8 52%, #f7fbff 100%);
+      color: #17324d;
+    }
+
+    .wechat-result-card {
+      width: min(520px, calc(100vw - 32px));
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 24px;
+      border: 1px solid rgba(23, 50, 77, 0.08);
+      box-shadow: 0 24px 64px rgba(23, 50, 77, 0.10);
+      padding: 32px 30px;
+      box-sizing: border-box;
+    }
+
+    .wechat-result-brand {
+      display: block;
+      width: auto;
+      height: 56px;
+      margin: 0 0 22px;
+      object-fit: contain;
+    }
+
+    .wechat-result-title {
+      margin: 0;
+      font-size: 28px;
+      color: #10233b;
+    }
+
+    .wechat-result-message {
+      margin: 14px 0 0;
+      color: #5d748f;
+      line-height: 1.9;
+    }
+
+    .wechat-result-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wechat-result-card">
+    <img class="wechat-result-brand" src="/static/news/system-logo.png" alt="{$siteName|default='全景CMS'}">
+    <h1 class="wechat-result-title">{$resultTitle|default='微信登录'}</h1>
+    <p class="wechat-result-message">{$resultMessage|default='请稍后重试。'}</p>
+    <div class="wechat-result-actions">
+      <a href="{$resultRedirect|default='/index/login/index'}" class="layui-btn">返回登录页</a>
+      <a href="/" class="layui-btn layui-btn-primary">回到首页</a>
+    </div>
+    <p class="wechat-result-message" style="margin-top: 22px; font-size: 12px;">
+      <span>{$footerInfo.copyright|default='Copyright © 2026 quanjingcms.com Inc. All Rights Reserved 全景科技 版权所有'}</span>
+      {if !empty($footerInfo.record_no)}
+      <span>{$footerInfo.record_no|raw}</span>
+      {/if}
+      {if !empty($footerInfo.police_record_no)}
+      <span>{$footerInfo.police_record_no|raw}</span>
+      {/if}
+    </p>
+  </div>
+</body>
+</html>

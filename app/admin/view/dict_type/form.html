@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {include file="common/head"}
+</head>
+<body>
+  <div class="layui-fluid" style="padding: 20px;">
+    <form class="layui-form" lay-filter="LAY-dict-form">
+      <div class="layui-form-item">
+        <label class="layui-form-label">字典名称</label>
+        <div class="layui-input-block">
+          <input type="text" name="name" lay-verify="required" autocomplete="off" placeholder="请输入字典名称" class="layui-input">
+        </div>
+      </div>
+
+      <div class="layui-form-item">
+        <label class="layui-form-label">字典类型</label>
+        <div class="layui-input-block">
+          <input type="text" name="type" lay-verify="required" autocomplete="off" placeholder="请输入字典类型，如 sys_user_status" class="layui-input">
+          <div class="layui-word-aux">只能包含字母、数字、下划线、中横线或冒号。</div>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">状态</label>
+            <div class="layui-input-block">
+              <select name="status">
+                <option value="0">正常</option>
+                <option value="1">停用</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">备注</label>
+        <div class="layui-input-block">
+          <textarea name="remark" placeholder="请输入备注" class="layui-textarea"></textarea>
+        </div>
+      </div>
+
+      <div class="layui-hide">
+        <button type="submit" class="layui-btn" lay-submit lay-filter="LAY-dict-submit" id="LAY-dict-submit">提交</button>
+      </div>
+    </form>
+  </div>
+
+  {include file="common/foot"}
+  <script>
+  layui.config({
+    base: '/app/admin/'
+  }).use(['index', 'form', 'layer'], function () {
+    var $ = layui.$;
+    var form = layui.form;
+    var layer = layui.layer;
+    var id = Number('{$id|default=0}');
+
+    if (id > 0) {
+      $.get('/admin/dict_type/detail', {id: id}, function (res) {
+        if (res.code !== 200) {
+          layer.msg(res.msg || '读取字典类型失败');
+          return;
+        }
+
+        form.val('LAY-dict-form', res.data || {});
+      }, 'json').fail(function () {
+        layer.msg('读取字典类型失败');
+      });
+    } else {
+      form.val('LAY-dict-form', {
+        status: 0
+      });
+    }
+  });
+  </script>
+</body>
+</html>

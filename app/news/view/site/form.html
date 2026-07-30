@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {include file="common/head"}
+  <style>
+    .news-site-form-page {
+      padding: 20px;
+    }
+
+    .news-site-form .layui-form-label {
+      width: 110px;
+      white-space: nowrap;
+      box-sizing: border-box;
+    }
+
+    .news-site-form .layui-input-block {
+      margin-left: 110px;
+    }
+  </style>
+</head>
+<body>
+  <div class="layui-fluid news-site-form-page">
+    <form class="layui-form news-site-form" lay-filter="LAY-news-site-form">
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">站点名称</label>
+            <div class="layui-input-block">
+              <input type="text" name="site_name" lay-verify="required" autocomplete="off" placeholder="请输入站点名称" class="layui-input">
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">站点编码</label>
+            <div class="layui-input-block">
+              <input type="text" name="site_code" lay-verify="required" autocomplete="off" placeholder="如 default / main / mobile" class="layui-input">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item">
+        <label class="layui-form-label">绑定域名</label>
+        <div class="layui-input-block">
+          <input type="text" name="domain" autocomplete="off" placeholder="如 quanjingnews.local.com，不填则按默认站点逻辑兜底" class="layui-input">
+          <div class="layui-word-aux">前台优先按域名匹配站点；匹配不到时，会按启用状态和排序取默认站点。</div>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">PC模板</label>
+            <div class="layui-input-block">
+              <select name="template_id" id="LAY-news-site-template"></select>
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">移动模板</label>
+            <div class="layui-input-block">
+              <select name="mobile_template_id" id="LAY-news-site-mobile-template"></select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">状态</label>
+            <div class="layui-input-block">
+              <select name="status">
+                <option value="0">启用</option>
+                <option value="1">停用</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">排序</label>
+            <div class="layui-input-block">
+              <input type="number" name="sort" autocomplete="off" placeholder="数字越小越靠前" class="layui-input">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">备注</label>
+        <div class="layui-input-block">
+          <textarea name="remark" placeholder="请输入备注" class="layui-textarea"></textarea>
+        </div>
+      </div>
+
+      <div class="layui-hide">
+        <button type="submit" class="layui-btn" lay-submit lay-filter="LAY-news-site-submit" id="LAY-news-site-submit">提交</button>
+      </div>
+    </form>
+  </div>
+
+  {include file="common/foot"}
+  <script>
+  layui.config({
+    base: '/app/admin/'
+  }).use(['index', 'form', 'layer'], function () {
+    var $ = layui.$;
+    var form = layui.form;
+    var layer = layui.layer;
+    var siteId = Number('{$id|default=0}');
+    var templateOptions = {$templateOptionsJson|raw};
+
+    renderTemplateOptions();
+
+    if (siteId > 0) {
+      $.get('/news/site/detail', {id: siteId}, function (res) {
+        if (res.code !== 200) {
+          layer.msg(res.msg || '读取站点信息失败');
+          return;
+        }
+
+        form.val('LAY-news-site-form', res.data || {});
+      }, 'json').fail(function () {
+        layer.msg('读取站点信息失败');
+      });
+    } else {
+      form.val('LAY-news-site-form', {
+        template_id: 0,
+        mobile_template_id: 0,
+        status: 0,
+        sort: 0
+      });
+    }
+
+    function renderTemplateOptions() {
+      var html = ['<option value="0">不指定</option>'];
+      layui.each(templateOptions || [], function (_, item) {
+        var label = escapeHtml(item.name || '-');
+        if (Number(item.is_default || 0) === 1) {
+          label += '（默认）';
+        }
+        html.push('<option value="' + Number(item.id || 0) + '">' + label + '</option>');
+      });
+
+      $('#LAY-news-site-template').html(html.join(''));
+      $('#LAY-news-site-mobile-template').html(html.join(''));
+      form.render('select');
+    }
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  });
+  </script>
+</body>
+</html>

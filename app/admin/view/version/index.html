@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {include file="common/head"}
+  <style>
+    .version-page {
+      padding: 16px;
+    }
+
+    .version-table-card {
+      height: calc(100vh - 105px);
+    }
+
+    .version-table-card .layui-card-body {
+      height: 100%;
+      box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+  <div class="layui-fluid version-page">
+    <div class="layui-card">
+      <div class="layui-card-body">
+        <form class="layui-form layui-form-pane" lay-filter="version-search-form">
+          <div class="layui-row layui-col-space12">
+            <div class="layui-col-md3">
+              <label class="layui-form-label">关键字</label>
+              <div class="layui-input-block">
+                <input type="text" name="keyword" placeholder="版本名称 / 版本号 / 说明" autocomplete="off" class="layui-input">
+              </div>
+            </div>
+            <div class="layui-col-md2">
+              <label class="layui-form-label">平台</label>
+              <div class="layui-input-block">
+                <select name="platform">
+                  <option value="">全部</option>
+                  <option value="web">Web</option>
+                  <option value="android">Android</option>
+                  <option value="ios">iOS</option>
+                  <option value="desktop">桌面端</option>
+                  <option value="miniprogram">小程序</option>
+                </select>
+              </div>
+            </div>
+            <div class="layui-col-md2">
+              <label class="layui-form-label">状态</label>
+              <div class="layui-input-block">
+                <select name="status">
+                  <option value="">全部</option>
+                  <option value="0">启用</option>
+                  <option value="1">停用</option>
+                </select>
+              </div>
+            </div>
+            <div class="layui-col-md3">
+              <button class="layui-btn" lay-submit lay-filter="version-search-submit">查询</button>
+              <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="layui-card version-table-card">
+      <div class="layui-card-body">
+        <table id="LAY-admin-version-table" lay-filter="LAY-admin-version-table"></table>
+      </div>
+    </div>
+  </div>
+
+  <script type="text/html" id="LAY-admin-version-toolbar">
+    <div class="layui-btn-container">
+      {if admin_has_button_permission('sys.version.add')}
+      <button class="layui-btn layui-btn-sm" lay-event="add">新增版本</button>
+      {/if}
+    </div>
+  </script>
+
+  <script type="text/html" id="LAY-admin-version-bar">
+    {if admin_has_button_permission('sys.version.edit')}
+    <a class="layui-btn layui-btn-xs" lay-event="edit">编辑</a>
+    {/if}
+    {if admin_has_button_permission('sys.version.delete')}
+    <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
+    {/if}
+  </script>
+
+  <script type="text/html" id="LAY-admin-version-platform">
+    {{# var map = {web: 'Web', android: 'Android', ios: 'iOS', desktop: '桌面端', miniprogram: '小程序'}; }}
+    {{ map[d.platform] || d.platform || '-' }}
+  </script>
+
+  <script type="text/html" id="LAY-admin-version-release-type">
+    {{# if(d.release_type == 1){ }}
+    <span class="layui-badge layui-bg-green">正式</span>
+    {{# } else if(d.release_type == 2){ }}
+    <span class="layui-badge layui-bg-blue">测试</span>
+    {{# } else { }}
+    <span class="layui-badge layui-bg-orange">灰度</span>
+    {{# } }}
+  </script>
+
+  <script type="text/html" id="LAY-admin-version-status">
+    {{# if(d.status == 0){ }}
+    <span class="layui-badge layui-bg-green">启用</span>
+    {{# } else { }}
+    <span class="layui-badge">停用</span>
+    {{# } }}
+  </script>
+
+  <script type="text/html" id="LAY-admin-version-force">
+    {{# if(d.force_update == 1){ }}
+    <span class="layui-badge layui-bg-red">强制</span>
+    {{# } else { }}
+    <span class="layui-badge layui-bg-gray">否</span>
+    {{# } }}
+  </script>
+
+  {include file="common/foot"}
+  <script>
+  layui.config({
+    base: '/app/admin/'
+  }).use(['index', 'table', 'form', 'layer'], function () {
+    var $ = layui.$;
+    var table = layui.table;
+    var form = layui.form;
+    var layer = layui.layer;
+    var tableId = 'LAY-admin-version-table';
+
+    table.render({
+      elem: '#' + tableId,
+      id: tableId,
+      url: '/admin/version/page',
+      method: 'get',
+      response: {
+        statusCode: 200
+      },
+      page: true,
+      limit: 20,
+      toolbar: '#LAY-admin-version-toolbar',
+      height: 'full-125',
+      cols: [[
+        {field: 'id', title: 'ID', width: 80, sort: true},
+        {field: 'version_name', title: '版本名称', minWidth: 150},
+        {field: 'version_no', title: '版本号', minWidth: 120},
+        {field: 'version_code', title: '内部版本', width: 110, sort: true, align: 'center'},
+        {field: 'platform', title: '平台', width: 100, templet: '#LAY-admin-version-platform'},
+        {field: 'release_type', title: '类型', width: 90, align: 'center', templet: '#LAY-admin-version-release-type'},
+        {field: 'force_update', title: '强制更新', width: 100, align: 'center', templet: '#LAY-admin-version-force'},
+        {field: 'status', title: '状态', width: 90, align: 'center', templet: '#LAY-admin-version-status'},
+        {field: 'release_time', title: '发布时间', width: 180},
+        {field: 'remark', title: '备注', minWidth: 180},
+        {field: 'create_time', title: '创建时间', width: 180},
+        {title: '操作', width: 150, fixed: 'right', align: 'center', toolbar: '#LAY-admin-version-bar'}
+      ]]
+    });
+
+    form.on('submit(version-search-submit)', function (data) {
+      table.reload(tableId, {
+        where: data.field,
+        page: {curr: 1}
+      });
+      return false;
+    });
+
+    table.on('toolbar(' + tableId + ')', function (obj) {
+      if (obj.event === 'add') {
+        openForm(0);
+      }
+    });
+
+    table.on('tool(' + tableId + ')', function (obj) {
+      if (obj.event === 'edit') {
+        openForm(obj.data.id);
+        return;
+      }
+
+      if (obj.event === 'del') {
+        layer.confirm('确定删除该版本吗？', function (index) {
+          $.post('/admin/version/delete', {id: obj.data.id}, function (res) {
+            if (res.code !== 200) {
+              layer.msg(res.msg || '删除失败');
+              return;
+            }
+
+            layer.msg(res.msg || '删除成功');
+            table.reload(tableId);
+          }, 'json').fail(function () {
+            layer.msg('删除请求失败');
+          });
+
+          layer.close(index);
+        });
+      }
+    });
+
+    function openForm(id) {
+      var title = id > 0 ? '编辑版本' : '新增版本';
+      var url = '/admin/version/form';
+
+      if (id > 0) {
+        url += '?id=' + id;
+      }
+
+      layer.open({
+        type: 2,
+        title: title,
+        content: url,
+        area: ['820px', '720px'],
+        maxmin: true,
+        btn: ['保存', '取消'],
+        yes: function (index, layero) {
+          var iframeWindow = window['layui-layer-iframe' + index];
+          var submit = layero.find('iframe').contents().find('#LAY-version-submit');
+
+          iframeWindow.layui.form.on('submit(LAY-version-submit)', function (formData) {
+            var requestUrl = id > 0 ? '/admin/version/update?id=' + id : '/admin/version/save';
+
+            $.post(requestUrl, formData.field, function (res) {
+              if (res.code !== 200) {
+                layer.msg(res.msg || '保存失败');
+                return;
+              }
+
+              layer.msg(res.msg || '保存成功');
+              table.reload(tableId);
+              layer.close(index);
+            }, 'json').fail(function () {
+              layer.msg('保存请求失败');
+            });
+
+            return false;
+          });
+
+          submit.trigger('click');
+        }
+      });
+    }
+  });
+  </script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+  {include file="common/head"}
+  <style>
+    .news-comment-form-page {
+      padding: 20px;
+    }
+
+    .news-comment-form .layui-form-label {
+      width: 110px;
+      white-space: nowrap;
+      box-sizing: border-box;
+    }
+
+    .news-comment-form .layui-input-block {
+      margin-left: 110px;
+    }
+
+    .news-comment-form .layui-input.layui-disabled,
+    .news-comment-form .layui-textarea.layui-disabled {
+      background-color: #f8fafc;
+      border-color: #e2e8f0;
+      color: #475569 !important;
+      opacity: 1;
+      cursor: default;
+    }
+  </style>
+</head>
+<body>
+  <div class="layui-fluid news-comment-form-page">
+    <form class="layui-form news-comment-form" lay-filter="LAY-news-comment-form">
+      <input type="hidden" name="id" value="{$id|default=0}">
+
+      <div class="layui-form-item">
+        <label class="layui-form-label">所属文章</label>
+        <div class="layui-input-block">
+          <input type="text" name="article_title" readonly class="layui-input layui-disabled">
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">评论昵称</label>
+            <div class="layui-input-block">
+              <input type="text" name="nickname" readonly class="layui-input layui-disabled">
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">会员昵称</label>
+            <div class="layui-input-block">
+              <input type="text" name="member_name" readonly class="layui-input layui-disabled">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item">
+        <label class="layui-form-label">回复对象</label>
+        <div class="layui-input-block">
+          <input type="text" name="reply_member_name" readonly class="layui-input layui-disabled">
+        </div>
+      </div>
+
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">评论内容</label>
+        <div class="layui-input-block">
+          <textarea name="content" readonly class="layui-textarea layui-disabled" style="min-height: 180px;"></textarea>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">评论 IP</label>
+            <div class="layui-input-block">
+              <input type="text" name="ip" readonly class="layui-input layui-disabled">
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">创建时间</label>
+            <div class="layui-input-block">
+              <input type="text" name="create_time" readonly class="layui-input layui-disabled">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">用户代理</label>
+        <div class="layui-input-block">
+          <textarea name="user_agent" readonly class="layui-textarea layui-disabled"></textarea>
+        </div>
+      </div>
+
+      <div class="layui-row layui-col-space12">
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">审核状态</label>
+            <div class="layui-input-block">
+              <select name="status">
+                <option value="0">待审</option>
+                <option value="1">通过</option>
+                <option value="2">驳回</option>
+                <option value="3">隐藏</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="layui-col-md6">
+          <div class="layui-form-item">
+            <label class="layui-form-label">审核时间</label>
+            <div class="layui-input-block">
+              <input type="text" name="audit_time" readonly class="layui-input layui-disabled">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">备注</label>
+        <div class="layui-input-block">
+          <textarea name="remark" placeholder="请输入审核备注" class="layui-textarea"></textarea>
+        </div>
+      </div>
+
+      <div class="layui-hide">
+        <button type="submit" class="layui-btn" lay-submit lay-filter="LAY-news-comment-submit" id="LAY-news-comment-submit">提交</button>
+      </div>
+    </form>
+  </div>
+
+  {include file="common/foot"}
+  <script>
+  layui.config({
+    base: '/app/admin/'
+  }).use(['index', 'form', 'layer'], function () {
+    var $ = layui.$;
+    var form = layui.form;
+    var layer = layui.layer;
+    var commentId = Number('{$id|default=0}');
+
+    if (commentId > 0) {
+      $.get('/news/comment/detail', {id: commentId}, function (res) {
+        if (res.code !== 200) {
+          layer.msg(res.msg || '读取评论信息失败');
+          return;
+        }
+
+        form.val('LAY-news-comment-form', res.data || {});
+      }, 'json').fail(function () {
+        layer.msg('读取评论信息失败');
+      });
+    }
+  });
+  </script>
+</body>
+</html>
