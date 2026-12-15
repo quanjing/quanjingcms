@@ -2,6 +2,8 @@
 
 基于 `ThinkPHP 8` 的多应用内容管理系统，面向企业官网、内容门户、专题页、会员中心以及可继续扩展的行业场景应用。
 
+全景 CMS 公开源码。个人非商业使用免费，无需申请授权。商业使用须事先取得书面授权。详见[许可与商业授权](#许可与商业授权)。
+
 当前仓库已经形成了完整的 CMS 主体能力，同时保留了继续扩展为多业务门户的结构基础。除了内容管理后台，还包含前台站点、会员注册登录、短信验证码、微信 OAuth 登录、主题模板切换、上传管理，以及队列 / Worker / Cron 的预留配置。
 
 ## 项目定位
@@ -18,7 +20,7 @@
 
 ## 技术栈
 
-- PHP `>= 8.0`
+- PHP `>= 8.2`
 - ThinkPHP `8`
 - think-orm `^3.0|^4.0`
 - think-multi-app
@@ -99,21 +101,10 @@ think           命令行入口
 
 ## 运行环境
 
-建议环境：
-
-- PHP `8.0` 及以上
-- MySQL `5.7+` 或 `8.0+`
-- Composer `2.x`
-- Nginx / Apache，或直接使用 ThinkPHP 内置开发服务器
-
-常见 PHP 扩展建议开启：
-
-- `pdo`
-- `pdo_mysql`
-- `mbstring`
-- `json`
-- `openssl`
-- `fileinfo`
+- PHP 8.2 或更高版本，Composer 2.x
+- MySQL 8.0
+- PHP 扩展 `bcmath`、`ctype`、`fileinfo`、`gd`、`iconv`、`json`、`libxml`、`mbstring`、`openssl`、`pdo_mysql`、`simplexml`
+- 部署时将 Web 根目录设为 `public/`，并启用 URL 重写。也可以使用 ThinkPHP 内置开发服务器。
 
 ## 快速开始
 
@@ -125,62 +116,32 @@ composer install
 
 ### 2. 配置环境变量
 
-根目录已有 `.env`，至少需要确认这些数据库配置：
+将 [环境变量模板](.env.example) 复制为项目根目录的 `.env`，然后填写数据库地址、数据库名、用户名和密码。使用初始化 SQL 时保留 `DB_PREFIX=quanjing_`。
 
-```env
-APP_DEBUG=true
-
-DB_TYPE=mysql
-DB_HOST=127.0.0.1
-DB_NAME=your_database
-DB_USER=your_user
-DB_PASS=your_password
-DB_PORT=3306
-DB_CHARSET=utf8mb4
-DB_PREFIX=quanjing_
+```bash
+cp .env.example .env
 ```
 
-数据库配置文件位于 [config/database.php](E:\workspace\quanjingcms\framework\config\database.php)。
+在 PowerShell 中使用 ` Copy-Item .env.example .env `。生产环境保持 `APP_DEBUG=false`。
 
-### 3. 准备数据库
+### 3. 导入数据库并创建管理员
 
-这里需要特别说明：
+在 MySQL 中创建一个空数据库，将 [初始化 SQL](database/quanjingcms_mysql.sql) 导入该库。下面以模板中的库名和用户为例。
 
-- 仓库当前包含业务代码、模型、后台页面和部分升级脚本
-- 但 `database/` 下暂未提供完整的建表迁移与种子数据
-- 也就是说，这个仓库当前更像“完整业务代码 + 现有数据库配套”的项目，而不是一个开箱即用的一键初始化仓库
+```bash
+mysql -u quanjingcms -p quanjingcms -e "source database/quanjingcms_mysql.sql"
+php think admin:init
+```
 
-如果你是首次部署，需要自行准备与当前代码匹配的数据库结构及初始数据，至少应包含：
-
-- 系统用户、角色、菜单、配置相关表
-- CMS 站点、栏目、文章、模板相关表
-- 会员相关表
-
-现有数据库相关脚本：
-
-- [database/upgrade_settings_menu.php](E:\workspace\quanjingcms\framework\database\upgrade_settings_menu.php)：补充 / 修正系统设置菜单
-
-如果你准备将项目真正开源给外部使用，建议后续补齐：
-
-- 完整 migration
-- 初始 seed 数据
-- 默认管理员创建脚本
+命令会创建 `admin` 账号并在终端显示一次随机密码。首次执行后请保存密码。用户表已有账号时，初始化命令会退出。
 
 ### 4. 启动开发服务
-
-使用 ThinkPHP 内置服务器：
 
 ```bash
 php think run
 ```
 
-默认访问地址：
-
-```text
-http://127.0.0.1:8000
-```
-
-Web 入口文件位于 [public/index.php](E:\workspace\quanjingcms\framework\public\index.php)。
+打开 [站点首页](http://127.0.0.1:8000/) 或 [后台登录](http://127.0.0.1:8000/admin/login/index)。
 
 ## 访问入口
 
@@ -190,7 +151,7 @@ Web 入口文件位于 [public/index.php](E:\workspace\quanjingcms\framework\pub
 /
 ```
 
-默认控制器代码位于 [app/index/controller/Index.php](E:\workspace\quanjingcms\framework\app\index\controller\Index.php)。
+默认控制器代码位于 [app/index/controller/Index.php](app/index/controller/Index.php)。
 
 ### CMS 前台
 
@@ -204,7 +165,7 @@ Web 入口文件位于 [public/index.php](E:\workspace\quanjingcms\framework\pub
 - 栏目页：`/news/index/channel?id=栏目ID` 或 `?slug=栏目别名`
 - 详情页：`/news-detail?id=文章ID` 或 `?slug=文章别名`
 
-核心渲染逻辑位于 [app/news/NewsIndexController.php](E:\workspace\quanjingcms\framework\app\news\NewsIndexController.php)。
+核心渲染逻辑位于 [app/news/NewsIndexController.php](app/news/NewsIndexController.php)。
 
 ### 管理后台
 
@@ -212,7 +173,7 @@ Web 入口文件位于 [public/index.php](E:\workspace\quanjingcms\framework\pub
 /admin/login/index
 ```
 
-后台登录控制器位于 [app/admin/controller/Login.php](E:\workspace\quanjingcms\framework\app\admin\controller\Login.php)。
+后台登录控制器位于 [app/admin/controller/Login.php](app/admin/controller/Login.php)。
 
 ### 会员入口
 
@@ -220,7 +181,7 @@ Web 入口文件位于 [public/index.php](E:\workspace\quanjingcms\framework\pub
 /index/login/index
 ```
 
-会员登录 / 注册 / 找回密码 / 微信登录位于 [app/index/controller/Login.php](E:\workspace\quanjingcms\framework\app\index\controller\Login.php)。
+会员登录 / 注册 / 找回密码 / 微信登录位于 [app/index/controller/Login.php](app/index/controller/Login.php)。
 
 ## 开发说明
 
@@ -232,7 +193,7 @@ Web 入口文件位于 [public/index.php](E:\workspace\quanjingcms\framework\pub
 - `news`：CMS 前台展示 + CMS 后台管理能力
 - `admin`：系统后台能力
 
-默认应用配置位于 [config/app.php](E:\workspace\quanjingcms\framework\config\app.php)。
+默认应用配置位于 [config/app.php](config/app.php)。
 
 ### 权限模型
 
@@ -242,8 +203,8 @@ Web 入口文件位于 [public/index.php](E:\workspace\quanjingcms\framework\pub
 
 可参考：
 
-- [app/common.php](E:\workspace\quanjingcms\framework\app\common.php)
-- [app/common/attribute/Permission.php](E:\workspace\quanjingcms\framework\app\common\attribute\Permission.php)
+- [app/common.php](app/common.php)
+- [app/common/attribute/Permission.php](app/common/attribute/Permission.php)
 
 ### 系统配置
 
@@ -252,9 +213,9 @@ Web 入口文件位于 [public/index.php](E:\workspace\quanjingcms\framework\pub
 
 可参考：
 
-- [app/common.php](E:\workspace\quanjingcms\framework\app\common.php)
-- [app/admin/model/SysConfig.php](E:\workspace\quanjingcms\framework\app\admin\model\SysConfig.php)
-- [app/admin/controller/Settings.php](E:\workspace\quanjingcms\framework\app\admin\controller\Settings.php)
+- [app/common.php](app/common.php)
+- [app/admin/model/SysConfig.php](app/admin/model/SysConfig.php)
+- [app/admin/controller/Settings.php](app/admin/controller/Settings.php)
 
 ### 主题机制
 
@@ -265,8 +226,8 @@ Web 入口文件位于 [public/index.php](E:\workspace\quanjingcms\framework\pub
 
 可参考：
 
-- [app/news/NewsIndexController.php](E:\workspace\quanjingcms\framework\app\news\NewsIndexController.php)
-- [app/news/model/NewsTemplate.php](E:\workspace\quanjingcms\framework\app\news\model\NewsTemplate.php)
+- [app/news/NewsIndexController.php](app/news/NewsIndexController.php)
+- [app/news/model/NewsTemplate.php](app/news/model/NewsTemplate.php)
 
 ### 上传与静态资源
 
@@ -284,9 +245,9 @@ Web 入口文件位于 [public/index.php](E:\workspace\quanjingcms\framework\pub
 
 相关配置文件：
 
-- [config/queue.php](E:\workspace\quanjingcms\framework\config\queue.php)
-- [config/cron.php](E:\workspace\quanjingcms\framework\config\cron.php)
-- [config/worker.php](E:\workspace\quanjingcms\framework\config\worker.php)
+- [config/queue.php](config/queue.php)
+- [config/cron.php](config/cron.php)
+- [config/worker.php](config/worker.php)
 
 这意味着：
 
@@ -298,17 +259,16 @@ Web 入口文件位于 [public/index.php](E:\workspace\quanjingcms\framework\pub
 ### 短信
 
 - 已有统一短信服务类
-- 当前默认推荐 `mock` 模式
-- 如果切换为真实短信通道，需要自行补齐驱动实现
+- 启用短信验证码前，请在后台填写短信服务商的凭据、签名和模板编号。
 
-实现入口位于 [app/common/service/SmsService.php](E:\workspace\quanjingcms\framework\app\common\service\SmsService.php)。
+实现入口位于 [app/common/service/SmsService.php](app/common/service/SmsService.php)。
 
 ### 微信登录
 
 - 前台已具备微信 OAuth 登录流程
 - 是否启用、回调域名、自动注册等能力依赖系统配置
 
-实现入口位于 [app/index/service/WechatOauthService.php](E:\workspace\quanjingcms\framework\app\index\service\WechatOauthService.php)。
+实现入口位于 [app/index/service/WechatOauthService.php](app/index/service/WechatOauthService.php)。
 
 ## 适合二次开发的方向
 
@@ -318,15 +278,6 @@ Web 入口文件位于 [public/index.php](E:\workspace\quanjingcms\framework\pub
 - 多站点内容中台
 - 会员型内容站点
 - 需要 CMS + 场景应用扩展的行业项目
-
-如果你后续要把它建设成更标准的开源项目，建议优先补齐这几项：
-
-1. 完整数据库 migration 与 seed
-2. 默认管理员初始化命令
-3. Docker / docker-compose 部署方案
-4. 生产环境部署文档
-5. API 文档与权限说明
-6. 示例站点初始化数据
 
 ## 常用命令
 
@@ -348,21 +299,15 @@ php think run
 php think
 ```
 
-执行已有脚本示例：
-
-```bash
-php database/upgrade_settings_menu.php
-```
-
 ## 注意事项
 
-- 页面与模板文件建议统一使用 `UTF-8`
-- 仓库当前存在运行数据与上传文件目录，部署时应注意清理无关开发数据
-- `.env` 中不要提交真实生产数据库账号
-- 如果你准备公开仓库，建议先移除测试上传文件和敏感环境配置
+- 页面与模板文件统一使用 UTF-8。
+- 将数据库和第三方服务凭据保存在部署环境，上传目录应由运行环境管理。
 
-## License
+## 许可与商业授权
 
-项目根目录包含 [LICENSE.txt](E:\workspace\quanjingcms\framework\LICENSE.txt)。
+全景 CMS 自有代码采用 [PolyForm Noncommercial 1.0.0](LICENSE)。个人用于学习、研究、测试或非商业个人项目，可以免费使用，无需申请授权。修改、分发及其他许可范围以许可证原文为准。
 
-如无额外说明，请结合你实际业务代码、第三方依赖协议以及后续发布策略统一整理开源许可证说明。
+个人或组织将全景 CMS 用于商业目的时，须事先取得权利人的书面商业授权，例如在商业业务中部署、为客户有偿交付或提供付费托管服务。申请时请联系仓库维护者，并说明使用场景和部署范围。
+
+ThinkPHP 框架、项目模板中沿用的 ThinkPHP 上游代码和其他第三方组件适用各自的许可证。ThinkPHP 的 [Apache License 2.0 正文](LICENSES/Apache-2.0.txt)及[原始版权声明](LICENSE.txt)随仓库提供。后台使用的 [LayuiAdmin 模板资源](public/app/admin/adminui/)需按实际版本核实再分发许可。

@@ -4,5 +4,7 @@
 // +----------------------------------------------------------------------
 return [
     // 指令定义
-    'commands' => [],
+    'commands' => [
+        'admin:init' => \app\command\InitAdmin::class,
+    ],
 ];

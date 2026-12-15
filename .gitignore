@@ -6,6 +6,11 @@ Thumbs.db
 /.settings
 /.buildpath
 /.project
+/.env
+/.env.*
+!/.env.example
 /license/
+/public/uploads/
+/public/storage/
 vendor
 runtime
